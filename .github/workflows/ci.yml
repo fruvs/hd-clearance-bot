@@ -101,6 +101,20 @@ jobs:
         with:
           fetch-depth: 0   # gitleaks needs history to scan past commits
 
+      - name: Assert the clone is deep enough to be worth scanning
+        # gitleaks reports "no leaks found" just as cheerfully over a one-commit
+        # shallow clone as over the whole history, so `fetch-depth: 0` above is
+        # load-bearing and fails silently. A checkout bump that changed what it
+        # means would leave this job green while scanning almost nothing --
+        # which is the same shape as the image assertion below, where the
+        # obvious version of the check could not fail either.
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" != "false" ]; then
+            echo "::error::checkout is shallow; gitleaks would scan a fraction of the history"
+            exit 1
+          fi
+          echo "full history present: $(git rev-list --count --all) commits"
+
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v3
         env:
