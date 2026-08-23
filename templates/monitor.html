@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+{% block title %}Watchlist | Clearance Scout{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    main.container {
+      max-width: 1240px;
+    }
+
+    .watch-page {
+      color: var(--text);
+      margin: 1.5rem 0 2rem;
+    }
+
+    .watch-hero,
+    .watch-tools,
+    .watch-card,
+    .empty-panel {
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .24);
+    }
+
+    .watch-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: end;
+      padding: clamp(1.25rem, 4vw, 2.25rem);
+      margin-bottom: 1rem;
+    }
+
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 700;
+      margin-bottom: .75rem;
+      text-transform: uppercase;
+    }
+
+    .page-title {
+      color: #f8fafc;
+      font-size: clamp(2rem, 5vw, 3.65rem);
+      font-weight: 700;
+      line-height: .95;
+      margin: 0;
+    }
+
+    .page-copy {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: .9rem 0 0;
+    }
+
+    .watch-count {
+      min-width: 140px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      padding: .85rem;
+      background: rgba(255, 255, 255, .035);
+      text-align: right;
+    }
+
+    .watch-count span {
+      display: block;
+      color: var(--text-muted);
+      font-size: .84rem;
+    }
+
+    .watch-count strong {
+      display: block;
+      color: #fff;
+      font-size: 2rem;
+      line-height: 1;
+      margin-top: .35rem;
+    }
+
+    .watch-tools {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(220px, .8fr) auto;
+      gap: .75rem;
+      align-items: center;
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .watch-tools .form-control,
+    .watch-tools .btn {
+      min-height: 44px;
+      border-radius: 8px;
+    }
+
+    .watch-tools .form-control {
+      color: var(--text);
+      background: rgba(255, 255, 255, .045);
+      border: 1px solid var(--border);
+    }
+
+    .watch-tools .form-control:focus {
+      border-color: rgba(45, 212, 191, .55);
+      box-shadow: 0 0 0 .2rem rgba(45, 212, 191, .12);
+    }
+
+    .custom-dropdown-menu {
+      width: 100%;
+      max-height: 260px;
+    }
+
+    .store-filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: .5rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      margin-bottom: .5rem;
+    }
+
+    .watch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1rem;
+    }
+
+    .watch-card {
+      overflow: hidden;
+      height: 100%;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .watch-card:hover {
+      border-color: rgba(45, 212, 191, .35);
+      transform: translateY(-2px);
+      background: rgba(24, 32, 46, .95);
+    }
+
+    .watch-card-inner {
+      display: grid;
+      grid-template-columns: 142px minmax(0, 1fr);
+      min-height: 100%;
+    }
+
+    .watch-image {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, .035);
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      padding: .75rem;
+    }
+
+    .watch-image img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .watch-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+    }
+
+    .watch-title {
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 .25rem;
+    }
+
+    .watch-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .watch-title a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .watch-brand,
+    .watch-meta {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .watch-price {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin: .8rem 0;
+    }
+
+    .watch-price div {
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+      padding: .55rem .65rem;
+      min-width: 96px;
+    }
+
+    .watch-price span {
+      display: block;
+      color: var(--text-muted);
+      font-size: .75rem;
+    }
+
+    .watch-price strong {
+      color: #fff;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .045);
+      color: var(--text);
+      font-size: .8rem;
+      padding: .15rem .5rem;
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: var(--text);
+      padding: .16rem .38rem;
+      border-radius: 6px;
+      line-height: 1;
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .watch-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: auto;
+      padding-top: .8rem;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .empty-panel {
+      padding: clamp(1.25rem, 4vw, 2rem);
+      text-align: center;
+    }
+
+    .empty-panel h2 {
+      color: #f8fafc;
+      font-size: 1.45rem;
+      margin-bottom: .5rem;
+    }
+
+    .empty-panel p {
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 991.98px) {
+      .watch-hero,
+      .watch-tools {
+        grid-template-columns: 1fr;
+      }
+
+      .watch-count {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .watch-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .watch-card-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .watch-image {
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+      }
+
+      .watch-image img {
+        max-height: 220px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="watch-page">
+  <section class="watch-hero">
+    <div>
+      <div class="page-kicker">
+        <i class="bi bi-bell"></i>
+        Item monitoring
+      </div>
+      <h1 class="page-title">Watchlist</h1>
+      <p class="page-copy">
+        Review the item and store combinations currently being monitored for price and stock movement.
+      </p>
+    </div>
+    <div class="watch-count">
+      <span>Tracked items</span>
+      <strong>{{ watchlist|length }}</strong>
+    </div>
+  </section>
+
+  {% if watchlist %}
+    <section class="watch-tools">
+      <input
+        id="search-input"
+        type="text"
+        class="form-control"
+        placeholder="Search by name or brand"
+        autocomplete="off"
+      />
+      <div class="custom-dropdown" id="store-dropdown">
+        <button
+          type="button"
+          class="btn btn-secondary dropdown-toggle w-100"
+          onclick="toggleStoreDropdown()"
+        >
+          Stores (<span id="store-count">0</span>)
+        </button>
+        <div class="custom-dropdown-menu p-2" id="store-menu">
+          <div class="store-filter-actions">
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="selectAllStores()">All</button>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="deselectAllStores()">None</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-danger" id="reset-all-btn" type="button">
+        <i class="bi bi-trash"></i>
+        Reset All
+      </button>
+    </section>
+
+    <div id="items-container" class="watch-grid">
+      {% for item in watchlist %}
+        <article
+          class="watch-item"
+          data-item="{{ item.item_id }}"
+          data-name="{{ item.product_label|lower }}"
+          data-brand="{{ item.brand_name|lower }}"
+          data-store="{{ item.store_id }}"
+        >
+          <div class="watch-card">
+            <div class="watch-card-inner">
+              <a href="{{ item.item_url }}" target="_blank" rel="noopener" class="watch-image">
+                <img loading="lazy" width="300" height="300" src="{{ item.image_url }}" alt="{{ item.product_label }}">
+              </a>
+              <div class="watch-content">
+                <h2 class="watch-title">
+                  <a href="{{ item.item_url }}" target="_blank" rel="noopener">{{ item.product_label }}</a>
+                </h2>
+                <p class="watch-brand">{{ item.brand_name }}</p>
+
+                <div class="watch-price">
+                  <div>
+                    <span>Clearance</span>
+                    <strong>
+                      {% if item.clearance_price == 0.01 %}
+                        Potential Penny
+                      {% else %}
+                        ${{ item.clearance_price }}
+                      {% endif %}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>MSRP</span>
+                    <strong>
+                      {% if item.original_price %}
+                        ${{ item.original_price }}
+                      {% else %}
+                        N/A
+                      {% endif %}
+                    </strong>
+                  </div>
+                </div>
+
+                <p class="watch-meta small mb-2">
+                  Item ID: <span class="chip">{{ item.item_id }}</span>
+                  <button class="btn-copy btn btn-sm ms-1" data-copy="{{ item.item_id }}" title="Copy Item ID">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                </p>
+                {% if item.upc %}
+                  <p class="watch-meta small mb-2">
+                    UPC: <span class="chip">{{ item.upc }}</span>
+                    <button class="btn-copy btn btn-sm ms-1" data-copy="{{ item.upc }}" title="Copy UPC">
+                      <i class="bi bi-clipboard"></i>
+                    </button>
+                  </p>
+                {% endif %}
+
+                <div class="watch-footer">
+                  <small class="watch-meta">
+                    <i class="bi bi-geo-alt me-1"></i>
+                    {{ item.store_zip_code }} / Store {{ item.store_id }}
+                  </small>
+                  <a href="#"
+                     class="text-danger"
+                     aria-label="Remove from watchlist"
+                     onclick="removeWatchItem('{{ item.item_id }}','{{ item.store_id }}'); return false;">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-panel">
+      <h2>No items on your watchlist yet.</h2>
+      <p>Use Search to add products and store combinations you want to monitor.</p>
+      <a href="{{ url_for('products') }}" class="btn btn-primary mt-3">
+        <i class="bi bi-search"></i>
+        Go to Search
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="resetModal" tabindex="-1" aria-labelledby="resetModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="resetModalLabel">Confirm Reset</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Remove all monitored items?
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="btn btn-danger">Reset All</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="deleteModalLabel">Remove Item</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Remove this item from your watchlist?
+        <div class="small text-secondary mt-2">
+          <span id="delete-item-meta"></span>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="btn btn-danger">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ csp_nonce }}">
+let deleteModal;
+let pendingDelete = { itemId: null, storeId: null };
+
+window.toggleStoreDropdown = function() {
+  document.getElementById('store-dropdown')?.classList.toggle('open');
+};
+
+window.selectAllStores = function() {
+  document.querySelectorAll('#store-menu .storeCheckbox').forEach(cb => { cb.checked = true; });
+  if (window.applyMonitoredFilters) window.applyMonitoredFilters();
+};
+
+window.deselectAllStores = function() {
+  document.querySelectorAll('#store-menu .storeCheckbox').forEach(cb => { cb.checked = false; });
+  if (window.applyMonitoredFilters) window.applyMonitoredFilters();
+};
+
+window.removeWatchItem = function(itemId, storeId) {
+  pendingDelete = { itemId: String(itemId), storeId: String(storeId) };
+  const metaEl = document.getElementById('delete-item-meta');
+  if (metaEl) metaEl.textContent = `Item ${pendingDelete.itemId} / Store ${pendingDelete.storeId}`;
+  if (!deleteModal) {
+    deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+  }
+  deleteModal.show();
+};
+
+function copyText(val, label) {
+  if (!val) {
+    window.showToast ? showToast('Nothing to copy', false) : alert('Nothing to copy');
+    return;
+  }
+  navigator.clipboard?.writeText(String(val)).then(
+    () => window.showToast ? showToast(`${label || 'Copied'} to clipboard`) : null
+  ).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = String(val);
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      window.showToast ? showToast(`${label || 'Copied'} to clipboard`) : null;
+    } finally {
+      ta.remove();
+    }
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const copyBtn = e.target.closest('.btn-copy');
+  if (copyBtn) {
+    e.preventDefault();
+    copyText(copyBtn.getAttribute('data-copy') || '', 'Copied');
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const deleteModalEl = document.getElementById('deleteModal');
+  if (deleteModalEl) {
+    deleteModal = new bootstrap.Modal(deleteModalEl);
+  }
+
+  document.getElementById('confirm-delete-btn')?.addEventListener('click', async () => {
+    try {
+      if (!pendingDelete.itemId || !pendingDelete.storeId) return;
+      const res = await fetch('/monitor_item', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': window.CSRF_TOKEN || ''
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          itemId: pendingDelete.itemId,
+          storeId: pendingDelete.storeId
+        })
+      });
+      if (!res.ok) {
+        const msg = (await res.json().catch(() => ({}))).error || 'Failed to remove item.';
+        window.showToast ? showToast(msg, false) : alert(msg);
+        return;
+      }
+      deleteModal?.hide();
+      const selector = `.watch-item[data-item="${CSS.escape(String(pendingDelete.itemId))}"][data-store="${CSS.escape(String(pendingDelete.storeId))}"]`;
+      const card = document.querySelector(selector);
+      if (card) {
+        card.remove();
+        window.showToast && showToast('Removed from watchlist');
+        if (!document.querySelector('.watch-item')) location.reload();
+      } else {
+        location.reload();
+      }
+    } catch (e) {
+      console.error(e);
+      window.showToast ? showToast('Network error', false) : alert('Network error');
+    } finally {
+      pendingDelete = { itemId: null, storeId: null };
+    }
+  });
+});
+</script>
+{% endblock %}

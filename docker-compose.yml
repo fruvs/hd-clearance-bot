@@ -1,0 +1,46 @@
+services:
+  bot:
+    build: .
+    image: hd-clearance-bot:latest
+    restart: unless-stopped
+
+    # Secrets stay in a file the image never sees; .dockerignore excludes it
+    # from the build context so it cannot end up in a layer.
+    env_file:
+      - .env
+
+    ports:
+      - "${PORT:-5000}:5000"
+
+    volumes:
+      # Durable state. The SQLite database must outlive the container.
+      - ./watchlist.db:/app/watchlist.db
+      - ./logs:/app/logs
+      - ./output_files:/app/output_files
+      - ./uploads:/app/uploads
+      # Credentials, mounted read-only rather than copied in.
+      - ./proxies.txt:/app/proxies.txt:ro
+      - ./certs:/app/certs:ro
+
+    # Chrome needs more than the 64 MB default or tabs die under load.
+    shm_size: "1gb"
+
+    # The browser fallback can open many instances; cap it so one runaway scan
+    # cannot take the host down. Tune to your box.
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5000/ready"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"

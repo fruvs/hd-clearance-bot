@@ -1,0 +1,896 @@
+{% extends 'base.html' %}
+
+{% block title %}Lookup Clearance Info{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    main.container {
+      max-width: 1240px;
+    }
+
+    .search-page {
+      color: var(--text);
+      margin: 1.5rem 0 2rem;
+    }
+
+    .search-hero,
+    .lookup-panel,
+    .single-item.card,
+    #iteminfo-result > .card {
+      border: 1px solid rgba(255, 255, 255, .09) !important;
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82) !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .24);
+    }
+
+    .search-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: end;
+      padding: clamp(1.25rem, 4vw, 2.25rem);
+      margin-bottom: 1rem;
+    }
+
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 700;
+      margin-bottom: .75rem;
+      text-transform: uppercase;
+    }
+
+    .page-title {
+      color: #f8fafc;
+      font-size: clamp(2rem, 5vw, 3.65rem);
+      font-weight: 700;
+      line-height: .95;
+      margin: 0;
+    }
+
+    .page-copy {
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: .9rem 0 0;
+    }
+
+    .mode-note {
+      min-width: 170px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      padding: .85rem;
+      background: rgba(255, 255, 255, .035);
+      text-align: right;
+    }
+
+    .mode-note span {
+      display: block;
+      color: var(--text-muted);
+      font-size: .84rem;
+    }
+
+    .mode-note strong {
+      display: block;
+      color: #fff;
+      line-height: 1.1;
+      margin-top: .35rem;
+    }
+
+    .lookup-panel {
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, .7fr)) minmax(180px, 1fr) minmax(140px, .7fr) repeat(3, auto) auto;
+      gap: .75rem;
+      align-items: center;
+      margin: 0;
+    }
+
+    .filter-bar .form-check {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .filter-bar .form-check-input {
+      accent-color: var(--primary);
+      background-color: rgba(255, 255, 255, .06);
+      border: 1px solid var(--border);
+      width: 1.2em;
+      height: 1.2em;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .filter-bar .form-check-label { user-select: none; }
+    .filter-bar .form-control::placeholder { color: #7f8898; }
+
+    .filter-bar .form-control {
+      background: rgba(255, 255, 255, .045);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      min-width: 120px;
+      min-height: 42px;
+    }
+
+    .filter-bar .form-control:focus {
+      border-color: rgba(45, 212, 191, .55);
+      box-shadow: 0 0 0 .2rem rgba(45, 212, 191, .12);
+    }
+
+    .filter-bar button {
+      min-width: 98px;
+      min-height: 42px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+
+    .barcode-container img { margin: 0 10px; }
+
+    .btn-watch {
+      background-color: var(--surface-3);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-watch:hover,
+    .btn-watch:focus {
+      background-color: rgba(255, 255, 255, .08);
+      border-color: rgba(45, 212, 191, .35);
+      color: #fff;
+    }
+
+    .btn-watch:disabled,
+    .btn-watch.disabled {
+      color: #9aa0a6;
+      opacity: .9;
+    }
+
+    .single-item.card { padding: 1rem !important; }
+    .single-item .product-img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: rgba(255,255,255,.035); border-radius: 8px; }
+    .single-item .title { color: #f8fafc; margin-bottom: .25rem; line-height: 1.2; }
+    .single-item .brand { color: var(--text-muted); }
+    .single-item .meta { margin-top:.75rem; }
+    .single-item .meta dl { display:grid; grid-template-columns: 140px 1fr; column-gap: .75rem; row-gap:.35rem; margin:0; }
+    .single-item .meta dt { color: var(--text-muted); font-weight:600; }
+    .single-item .meta dd { margin:0; color: var(--text); }
+    .single-item .price-row { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin:.5rem 0 .75rem 0; }
+    .single-item .price-row .badge-disc { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#fff; }
+    .single-item .single-actions { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
+    .single-item .barcode-container { text-align:center; }
+
+    @media (max-width: 767.98px){
+      .single-item .meta dl { grid-template-columns: 120px 1fr; }
+    }
+
+    .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .5rem;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.045);color:var(--text);font-size:.85rem}
+    .chip-success{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.13);color:#b6f0b6}
+    .chip-muted{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:var(--text-muted)}
+    .btn-copy{background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--text);padding:.2rem .4rem;border-radius:6px;line-height:1}
+    .btn-copy:hover{background:rgba(255,255,255,.08);color:#fff}
+
+    #topProgressBar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--primary);box-shadow:0 0 6px rgba(255,77,109,.6);z-index:2000;transition:width .2s ease}
+
+    .line-clamp{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+    .table-responsive {
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1199.98px) {
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filter-bar button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .search-hero,
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-note {
+        text-align: left;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="search-page my-4 text-light">
+  <div id="topProgressBar" aria-hidden="true"></div>
+
+  <section class="search-hero">
+    <div>
+      <div class="page-kicker">
+        <i class="bi bi-search"></i>
+        Product lookup
+      </div>
+      <h1 class="page-title">Lookup Clearance Info</h1>
+      <p class="page-copy">
+        Search a Home Depot item ID by store, by state, or across all stores when your account allows it.
+      </p>
+    </div>
+    <div class="mode-note">
+      <span>Account tier</span>
+      <strong>{{ tier|title }}</strong>
+    </div>
+  </section>
+
+  <section class="lookup-panel">
+    <form id="iteminfo-form"
+          class="filter-bar"
+          action="{{ url_for('iteminfo_web') }}"
+          method="POST"
+          novalidate>
+
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="scanAll"
+          name="scan_all"
+          {% if (not infinite_scans_enabled) and ((not scanall_enabled) or tier not in ['national','unlimited','admin']) %}disabled{% endif %}>
+        <label class="form-check-label" for="scanAll">
+          Scan All
+          {% if limit_scanall >= 0 %} ({{ used_scanall }}/{{ limit_scanall }}){% endif %}
+        </label>
+      </div>
+
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="useState"
+          name="use_state"
+          {% if (not infinite_scans_enabled) and tier not in ['state','national','unlimited','admin'] %}disabled{% endif %}>
+        <label class="form-check-label" for="useState">
+          By State
+          {% if limit_state >= 0 %} ({{ used_state }}/{{ limit_state }}){% endif %}
+        </label>
+      </div>
+
+      <input
+        type="text"
+        class="form-control"
+        name="searchterm"
+        placeholder="Home Depot Item ID"
+        inputmode="numeric"
+        autocomplete="off"
+        required
+      />
+
+      <input
+        type="text"
+        class="form-control"
+        id="storeOrState"
+        name="storeid"
+        placeholder="Store ID"
+        autocomplete="off"
+      />
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="i_clearance_only">
+        <label class="form-check-label" for="i_clearance_only">Clearance Only</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="i_sort_stock">
+        <label class="form-check-label" for="i_sort_stock">Sort Stock</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="i_sort_price">
+        <label class="form-check-label" for="i_sort_price">Sort Price</label>
+      </div>
+
+      <button id="scanBtn" type="submit" class="btn btn-primary">
+        <i class="bi bi-search"></i>
+        Lookup
+      </button>
+    </form>
+  </section>
+
+  <div id="iteminfo-result"></div>
+</div>
+
+<!-- toast container -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index:1080;">
+  <div id="monitorToast"
+       class="toast align-items-center text-bg-success border-0"
+       role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="monitorToastBody"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script nonce="{{ csp_nonce }}">
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s ?? "";
+  return d.innerHTML;
+}
+function copyText(val,label){
+  if(!val){ showToast('Nothing to copy', false); return; }
+  navigator.clipboard?.writeText(String(val)).then(()=>showToast(`${label||'Copied'} to clipboard`)).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=String(val);document.body.appendChild(ta);ta.select();
+    try{ document.execCommand('copy'); showToast(`${label||'Copied'} to clipboard`);}catch(e){showToast('Copy failed',false);}finally{ta.remove();}
+  });
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.btn-copy');
+  if(btn){ e.preventDefault(); copyText(btn.getAttribute('data-copy')||'', 'Copied'); }
+});
+    // ─── Helpers & State ─────────────────────────────────────────────
+    let rawResults = [];
+    let showOOS    = false;
+
+    function showToast(msg, success = true) {
+      const hostId = 'globalToastContainer';
+      let host = document.getElementById(hostId);
+      if(!host){
+        const wrap = document.createElement('div');
+        wrap.className='position-fixed top-0 end-0 p-3';
+        wrap.style.zIndex='1080';
+        wrap.innerHTML = `<div id="${hostId}"></div>`;
+        document.body.appendChild(wrap);
+        host = document.getElementById(hostId);
+      }
+      const toast = document.createElement('div');
+      toast.className = `toast align-items-center text-bg-${success?'success':'danger'} border-0 mb-2`;
+      toast.setAttribute('role','alert');toast.setAttribute('aria-live','assertive');toast.setAttribute('aria-atomic','true');
+      toast.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body">${esc(String(msg))}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="progress" style="height:2px"><div class="progress-bar w-100" role="progressbar"></div></div>`;
+      host.appendChild(toast);
+      const bsT = new bootstrap.Toast(toast,{delay:4000});
+      bsT.show();
+      let w=100;const bar=toast.querySelector('.progress-bar');
+      const iv=setInterval(()=>{w-=2;if(w<=0){clearInterval(iv)};if(bar) bar.style.width=w+'%';},80);
+      toast.addEventListener('hidden.bs.toast',()=>toast.remove());
+    }
+
+    function fmtPrice(raw) {
+      const n = parseFloat(raw);
+      return !isNaN(n) ? `$${n.toFixed(2)}` : raw || "N/A";
+    }
+
+    async function monitorItem(data) {
+      try {
+        const res = await fetch("/monitor_item", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": window.CSRF_TOKEN || ""
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(data),
+        });
+        const ct = res.headers.get("Content-Type") || "";
+        if (!res.ok) {
+          if (ct.includes("application/json")) {
+            const { error } = await res.json();
+            showToast(error || "Failed to add to watch list", false);
+          } else {
+            showToast(await res.text(), false);
+          }
+          return false;
+        }
+        showToast("Added to your watch list!");
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Network error", false);
+        return false;
+      }
+    }
+
+    function renderResults() {
+      const c = document.getElementById("iteminfo-result");
+      if (!rawResults.length) {
+        c.innerHTML = `<p class="text-center text-warning">No items found.</p>`;
+        return;
+      }
+
+      const scanAll  = document.getElementById("scanAll").checked;
+      const useState = document.getElementById("useState").checked;
+
+      // ─── 1) Single-Store Detail ───────────────
+      if (rawResults.length === 1 && !scanAll && !useState) {
+        const item = rawResults[0];
+        const msrp   = fmtPrice(item.value);
+        const clr    = fmtPrice(item.clearanceValue);
+        const pct    = (item.percentageOff !== undefined && item.percentageOff !== null)
+                        ? (String(item.percentageOff).toLowerCase()==='n/a' ? 'N/A' : `${item.percentageOff}%`) : 'N/A';
+        const off    = (item.dollarOff !== undefined && item.dollarOff !== null)
+                        ? (isNaN(parseFloat(item.dollarOff)) ? String(item.dollarOff) : `$${parseFloat(item.dollarOff).toFixed(2)}`)
+                        : 'N/A';
+        const stock  = item.inStoreStock ?? 'N/A';
+        const aisleDesc = (item.AisleBay && (item.AisleBay["Location Description"])) ? item.AisleBay["Location Description"] : '';
+
+        c.innerHTML = `
+          <div class="card bg-dark text-light single-item p-3">
+            <div class="row g-4 align-items-start">
+              <div class="col-md-6">
+                <img loading="lazy" width="800" height="600"
+                     src="${esc(item.imageUrl)}"
+                     class="product-img"
+                     alt="${esc(item.productLabel)}">
+              </div>
+              <div class="col-md-6">
+                <h4 class="title">${esc(item.productLabel || '')}</h4>
+                ${item.brandName ? `<div class="brand">${esc(item.brandName)}</div>` : ''}
+
+                <div class="price-row">
+                  <div><strong>MSRP:</strong> ${esc(msrp)}</div>
+                  <div><strong>Clr:</strong> ${esc(clr)}</div>
+                  <span class="badge badge-disc">${esc(pct)} OFF</span>
+                </div>
+
+                <div class="meta">
+                  <dl>
+                    <dt>Dollar Off</dt><dd>${esc(off)}</dd>
+                    <dt>Stock</dt><dd>${esc(stock)}</dd>
+                    <dt>Item ID</dt><dd><span class="chip">${esc(item.itemId)}</span> <button class="btn-copy" data-copy="${esc(item.itemId)}" title="Copy Item ID"><i class="bi bi-clipboard"></i></button></dd>
+                    <dt>Store</dt><dd>${esc(item.storeId)}
+                    <dt>Zip Code</dt><dd>${esc(item.storeZipCode || '')}</dd>
+                    <dt>Location</dt><dd>${esc(aisleDesc)}</dd>
+                  </dl>
+                </div>
+
+                <div class="single-actions">
+                  <a href="${esc(item.itemUrl)}" target="_blank" rel="noopener" class="btn btn-outline-light">
+                    View on Home Depot
+                  </a>
+                  <button id="watch-btn" class="btn btn-watch" aria-label="Watch"><i class="bi bi-bell"></i> Watch</button>
+                </div>
+
+                <div class="barcode-container mt-4">
+                  <img loading="lazy"
+                       src="https://barcode.tec-it.com/barcode.ashx?data=${encodeURIComponent(item.upc)}&code=Code128&translate-esc=true"
+                       alt="UPC Barcode"
+                       class="img-fluid mb-1"
+                       style="max-width:300px;">
+                  <p class="small text-white-50">UPC: <span class="chip chip-muted">${esc(item.upc || '')}</span> <button class="btn-copy" data-copy="${esc(item.upc || '')}" title="Copy UPC"><i class="bi bi-clipboard"></i></button></p>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const watchBtn = document.getElementById("watch-btn");
+        if (item.watched) {
+          watchBtn.disabled = true;
+          watchBtn.classList.remove('btn-watch');
+          watchBtn.classList.add('btn-success');
+          watchBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Watching';
+        }
+        watchBtn.addEventListener("click", async () => {
+          const ok = await monitorItem(item);
+          if (!ok) return;
+          watchBtn.disabled = true;
+          watchBtn.classList.remove('btn-watch');
+          watchBtn.classList.add('btn-success');
+          watchBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Watching';
+        });
+        return;
+      }
+
+      // ─── 2) Multi-Store Table ────────────────────────────────────────
+      let stores = rawResults.slice();
+      // apply out-of-stock filter last, so single-store never gets hidden
+      stores = stores.filter(s =>
+        showOOS ||
+        String(s.inStoreStock).toLowerCase() !== "out of stock"
+      );
+      if (document.getElementById("i_clearance_only").checked) {
+        stores = stores.filter(s => {
+          const n = parseFloat(s.clearanceValue);
+          return !isNaN(n) || /penny/i.test(s.clearanceValue);
+        });
+      }
+      if (document.getElementById("i_sort_stock").checked) {
+        stores.sort((a,b)=>(Number(b.inStoreStock)||0)-(Number(a.inStoreStock)||0));
+      }
+      if (document.getElementById("i_sort_price").checked) {
+        stores.sort((a,b)=>{
+          const na = parseFloat(a.clearanceValue), nb = parseFloat(b.clearanceValue);
+          const aN = !isNaN(na), bN = !isNaN(nb);
+          if (!aN && bN) return -1;
+          if (aN && !bN) return 1;
+          if (!aN && !bN) return 0;
+          return na - nb;
+        });
+      }
+
+      let html = `
+        <div class="card mb-3 bg-dark text-light">
+          <div class="row g-0">
+            <div class="col-auto">
+              <img loading="lazy" width="180" height="180" src="${esc(rawResults[0].imageUrl)}" srcset="${esc(rawResults[0].imageUrl)} 1x, ${esc(rawResults[0].imageUrl)} 2x" class="img-fluid p-2" style="max-width:180px" alt="${esc(rawResults[0].productLabel)}">
+            </div>
+            <div class="col">
+              <div class="card-body">
+                <h5 class="card-title">${esc(rawResults[0].productLabel)}</h5>
+                <p class="card-subtitle text-white">${esc(rawResults[0].brandName)}</p>
+                <ul class="list-unstyled mt-2">
+                  <li><strong>Item ID:</strong> ${esc(rawResults[0].itemId)}</li>
+                  <li><strong>UPC:</strong> ${esc(rawResults[0].upc)}</li>
+                </ul>
+                <a href="${esc(rawResults[0].itemUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light mt-2">
+                  View on Home Depot
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-dark">
+            <thead><tr>
+              <th><input type="checkbox" id="selectAll"></th>
+              <th>Store ID</th>
+              <th>City ZIP</th>
+              <th>Orig</th>
+              <th>Clr</th>
+              <th>Stock</th>
+              <th>Watch</th>
+            </tr></thead><tbody></tbody>
+          </table>
+        </div>
+        <button id="watchSelected" class="btn btn-watch mt-2" type="button">Watch selected</button>
+        <button class="oos-toggle btn btn-link text-info ms-2" onclick="toggleOOS()">
+          ${showOOS ? "Hide" : "Show"} Out-of-Stock
+        </button>`;
+
+      c.innerHTML = html;
+
+      const tbody = c.querySelector('tbody');
+      const allStores = stores.slice();
+      let rowIndex = 0; const CHUNK = 80;
+
+      function rowHTML(s){
+        const already = !!s.watched;
+        return `
+          <tr>
+            <td><input type="checkbox" class="row-select" data-store-id="${esc(s.storeId)}"></td>
+            <td>${esc(s.storeId)}</td>
+            <td>${esc(s.city || "")} ${esc(s.storeZipCode || "")}</td>
+            <td>${esc(fmtPrice(s.value))}</td>
+            <td>${esc(fmtPrice(s.clearanceValue))}</td>
+            <td>${String(s.inStoreStock).toLowerCase()==='out of stock' ? `<span class="chip chip-muted">OOS</span>` : `<span class="chip chip-success">${esc(s.inStoreStock)}</span>`}</td>
+            <td>
+              <button class="watch-store-btn btn btn-sm ${already ? 'btn-success' : 'btn-watch'}" data-store-id="${esc(s.storeId)}" ${already ? 'disabled' : ''} aria-label="${already ? 'Watching' : 'Watch'}">
+                ${already ? '<i class="bi bi-check2-circle"></i>' : '<i class="bi bi-bell"></i>'}
+              </button>
+            </td>
+          </tr>`;
+      }
+
+      function appendChunk(){
+        const next = allStores.slice(rowIndex, rowIndex+CHUNK).map(rowHTML).join('');
+        tbody.insertAdjacentHTML('beforeend', next);
+        rowIndex += CHUNK;
+        if(rowIndex >= allStores.length){ observer.disconnect(); sentinel.remove(); }
+      }
+
+      const sentinel = document.createElement('div');
+      sentinel.id = 'rowSentinel';
+      sentinel.className = 'py-3 text-center text-secondary';
+      sentinel.textContent = 'Loading…';
+      c.appendChild(sentinel);
+
+      const observer = new IntersectionObserver((entries)=>{
+        if(entries.some(e=>e.isIntersecting)) appendChunk();
+      }, {rootMargin: '600px'});
+      observer.observe(sentinel);
+      appendChunk();
+
+      // delegated handler for dynamic watch buttons
+      c.addEventListener('click', async (e)=>{
+        const btn = e.target.closest('.watch-store-btn');
+        if(!btn) return;
+        const sid = btn.dataset.storeId;
+        const entry = rawResults.find(r => String(r.storeId) === String(sid));
+        const ok = await monitorItem(entry);
+        if(!ok) return;
+        btn.disabled = true;
+        btn.classList.remove('btn-watch');
+        btn.classList.add('btn-success');
+        btn.innerHTML = '<i class="bi bi-check2-circle"></i>';
+      });
+
+      document.getElementById("selectAll")?.addEventListener("change", e => {
+        document.querySelectorAll(".row-select").forEach(cb => cb.checked = e.target.checked);
+      });
+      document.getElementById("watchSelected")?.addEventListener("click", async () => {
+        const ids = [...document.querySelectorAll(".row-select:checked")] .map(cb => cb.dataset.storeId);
+        if (!ids.length) { showToast("No stores selected", false); return; }
+        const map = Object.fromEntries(rawResults.map(r => [String(r.storeId), r]));
+        for (const sid of ids) {
+          const entry = map[sid];
+          if (entry) await monitorItem(entry);
+        }
+        showToast(`Added ${ids.length} store(s) to your watch list!`);
+        // Update buttons and clear selection
+        document.querySelectorAll(".row-select:checked").forEach(cb => {
+          const tr = cb.closest("tr");
+          const btn = tr?.querySelector(".watch-store-btn");
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.remove("btn-watch");
+            btn.classList.add("btn-success");
+            btn.innerHTML = '<i class="bi bi-check2-circle"></i>';
+          }
+          cb.checked = false;
+        });
+        const sa = document.getElementById("selectAll");
+        if (sa) sa.checked = false;
+      });
+    }
+
+    window.toggleOOS = () => {
+      showOOS = !showOOS;
+      renderResults();
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1) Set up the form‐field toggles & listeners
+      const form       = document.getElementById("iteminfo-form");
+      const scanAllCB  = document.getElementById("scanAll");
+      const useStateCB = document.getElementById("useState");
+      const storeField = document.getElementById("storeOrState");
+      const clrCB      = document.getElementById("i_clearance_only");
+      const stockCB    = document.getElementById("i_sort_stock");
+      const priceCB    = document.getElementById("i_sort_price");
+
+      function updateField() {
+        if (scanAllCB.checked) {
+          useStateCB.checked = false;
+          storeField.style.display = "none";
+        } else if (useStateCB.checked) {
+          storeField.placeholder = "State (e.g. NY)";
+          storeField.name        = "state";
+          storeField.style.display = "inline-block";
+        } else {
+          storeField.placeholder = "Store ID";
+          storeField.name        = "storeid";
+          storeField.style.display = "inline-block";
+        }
+      }
+
+      scanAllCB.addEventListener("change", updateField);
+      useStateCB.addEventListener("change", updateField);
+      updateField();
+
+      function validateLookupForm() {
+        const itemField = form.querySelector('input[name="searchterm"]');
+        const itemId = (itemField?.value || "").trim();
+        const storeOrState = (storeField.value || "").trim();
+        const usingScanAll = scanAllCB.checked;
+        const usingState = !usingScanAll && useStateCB.checked;
+
+        if (!/^\d+$/.test(itemId)) {
+          showToast("Item ID must be numeric.", false);
+          itemField?.focus();
+          return false;
+        }
+        if (!usingScanAll && !storeOrState) {
+          showToast(usingState ? "Enter a 2-letter state code." : "Enter a numeric store ID.", false);
+          storeField.focus();
+          return false;
+        }
+        if (usingState && !/^[A-Za-z]{2}$/.test(storeOrState)) {
+          showToast("State must be a 2-letter code, like NY.", false);
+          storeField.focus();
+          return false;
+        }
+        if (!usingScanAll && !usingState && !/^\d+$/.test(storeOrState)) {
+          showToast("Store ID must be numeric.", false);
+          storeField.focus();
+          return false;
+        }
+        return true;
+      }
+
+      [clrCB, stockCB, priceCB].forEach(cb =>
+        cb.addEventListener("change", () => rawResults.length && renderResults())
+      );
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!validateLookupForm()) return;
+        const scanBtn = document.getElementById('scanBtn');
+        const bar = document.getElementById('topProgressBar');
+        if(scanBtn){ scanBtn.disabled = true; scanBtn.dataset.label = scanBtn.textContent; scanBtn.textContent = 'Scanning…'; }
+        let prog = 0; if(bar){ bar.style.width='0'; bar.style.display='block'; const id=setInterval(()=>{ prog = (prog+7)%95; bar.style.width = prog+'%'; }, 200); bar._iv = id; }
+        const resultDiv = document.getElementById("iteminfo-result");
+
+        if (scanAllCB.checked) {
+          resultDiv.innerHTML = `
+            <p class="text-center text-info">
+              Scanning all stores… this may take about a minute.
+            </p>`;
+        }
+        resultDiv.innerHTML += `
+          <div class="d-flex justify-content-center my-5">
+            <div class="spinner-border text-light" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>`;
+
+        const fd = new FormData(form);
+        fd.set("scan_all",       scanAllCB.checked);
+        fd.set("clearance_only", document.getElementById("i_clearance_only").checked);
+        fd.set("sort_stock",     document.getElementById("i_sort_stock").checked);
+        fd.set("sort_price",     document.getElementById("i_sort_price").checked);
+
+        const finishScanUi = () => {
+          if(scanBtn){ scanBtn.disabled = false; scanBtn.textContent = scanBtn.dataset.label || 'Lookup'; }
+          if(bar){ bar.style.width='100%'; setTimeout(()=>{ bar.style.display='none'; bar.style.width='0'; if(bar._iv){ clearInterval(bar._iv); delete bar._iv; } }, 250); }
+        };
+
+        const res = await fetch(form.action, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRF-Token": window.CSRF_TOKEN || "" },
+          body: fd
+        });
+
+        if (res.status === 401) {
+          finishScanUi();
+          showToast("Login required", false);
+          return;
+        }
+        const ct = res.headers.get("Content-Type") || "";
+        if (!res.ok && res.status !== 202) {
+          if (ct.includes("application/json")) {
+            const { error } = await res.json();
+            showToast(error || "Error", false);
+          } else {
+            showToast(await res.text(), false);
+          }
+          finishScanUi();
+          return;
+        }
+
+        if (res.status === 202) {
+          const submitPayload = await res.json();
+          const jobId = submitPayload?.job_id;
+          if (!jobId) {
+            showToast("Missing job id from server", false);
+            finishScanUi();
+            return;
+          }
+
+          const pollTimeoutMs = (scanAllCB.checked || useStateCB.checked) ? 15 * 60 * 1000 : 6 * 60 * 1000;
+          const pollDeadline = Date.now() + pollTimeoutMs;
+          let completed = false;
+
+          while (Date.now() < pollDeadline) {
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            const pollRes = await fetch(`/iteminfo-web/jobs/${encodeURIComponent(jobId)}`, {
+              method: "GET",
+              credentials: "same-origin"
+            });
+            const pollCt = pollRes.headers.get("Content-Type") || "";
+            if (!pollRes.ok) {
+              if (pollCt.includes("application/json")) {
+                const p = await pollRes.json();
+                showToast(p.error || "Job status check failed", false);
+              } else {
+                showToast("Job status check failed", false);
+              }
+              completed = true;
+              break;
+            }
+            const poll = await pollRes.json();
+            const st = poll?.status;
+            if (st === "completed") {
+              rawResults = Array.isArray(poll.result) ? poll.result : [];
+              showOOS = false;
+              renderResults();
+              completed = true;
+              break;
+            }
+            if (st === "failed" || st === "timed_out") {
+              showToast(poll.error || "Lookup failed", false);
+              completed = true;
+              break;
+            }
+          }
+
+          if (!completed) {
+            showToast("Scan is still running. Please submit again in a moment.", false);
+          }
+          finishScanUi();
+          return;
+        }
+
+        if (ct.includes("application/json")) {
+          const payload = await res.json();
+          rawResults = Array.isArray(payload) ? payload : (Array.isArray(payload.result) ? payload.result : []);
+          showOOS = false;
+          renderResults();
+        } else {
+          showToast("Server didn’t return JSON", false);
+        }
+        finishScanUi();
+      });
+      (function autoRunFromQuery(){
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('auto') !== '1') return;
+
+        const itemid = params.get('itemid');
+        const stateQP = (params.get('state') || '').trim();
+        const storeQP = (params.get('storeid') || '').trim();
+        if (!itemid || (!stateQP && !storeQP)) return;
+
+        function runWithState(st){
+          form.querySelector('input[name="searchterm"]').value = itemid;
+          scanAllCB.checked = false;
+          useStateCB.checked = true;
+          updateField();
+          storeField.value = st.toUpperCase();
+          form.requestSubmit();
+        }
+        function runWithStore(si){
+          form.querySelector('input[name="searchterm"]').value = itemid;
+          scanAllCB.checked = false;
+          useStateCB.checked = false;
+          updateField();
+          storeField.value = si;
+          form.requestSubmit();
+        }
+
+        if (stateQP) {
+          return runWithState(stateQP);
+        }
+
+        // If only storeid is provided, try to infer state from the store list; fallback to store scan
+        (async () => {
+          try {
+            const ctlr = new AbortController();
+            const to = setTimeout(() => ctlr.abort(), 2000);
+            const resp = await fetch('/all_hd_stores_us.json', { signal: ctlr.signal });
+            clearTimeout(to);
+            if (resp.ok) {
+              const data = await resp.json();
+              // Expecting an array of stores or an object with a `stores` array
+              const stores = Array.isArray(data) ? data : (Array.isArray(data.stores) ? data.stores : []);
+              const match = stores.find(s => String(s.storeId) === String(storeQP) || String(s.id) === String(storeQP));
+              const st = (match && ((match.address && (match.address.state || match.address.State)) || match.State || match.state || match.stateAbbr || match.state_abbr || match.state_code)) || '';
+              if (st) return runWithState(String(st));
+            }
+          } catch(e) {
+            // ignore, we'll fallback
+          }
+          return runWithStore(storeQP);
+        })();
+      })();
+    });
+  </script>
+{% endblock %}

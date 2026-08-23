@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing here needs write access to the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 is the supported runtime. 3.13 runs too so we find out about
+        # breakage before it is forced on us, but it is allowed to fail.
+        python-version: ["3.12"]
+        include:
+          - python-version: "3.13"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Verify every runtime module imports
+        # Catches the class of bug where code imports something that was never
+        # shipped: it worked on the author's machine and nowhere else.
+        run: |
+          python - <<'PY'
+          import importlib, sys
+          modules = [
+              "discord", "flask", "flask_compress", "httpx", "requests",
+              "curl_cffi", "undetected_chromedriver", "nodriver", "aiosqlite",
+              "orjson", "ujson", "tenacity", "psutil", "tqdm", "dateutil",
+              "dotenv", "selenium", "brotli", "zstandard",
+          ]
+          failed = []
+          for name in modules:
+              try:
+                  importlib.import_module(name)
+              except Exception as exc:
+                  failed.append(f"{name}: {type(exc).__name__}: {exc}")
+          if failed:
+              print("FAILED IMPORTS:", *failed, sep="\n  ")
+              sys.exit(1)
+          print(f"all {len(modules)} runtime modules import")
+          PY
+
+      - name: Byte-compile every module
+        run: python -m compileall -q .
+
+      - name: Run tests
+        run: python -m pytest --cov=. --cov-report=term-missing
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Take the version from requirements-dev.txt rather than repeating it here;
+      # a second copy is a second thing to forget.
+      - run: pip install "$(grep -E '^ruff==' requirements-dev.txt)"
+      # The backlog is cleared, so lint is now enforcing rather than advisory.
+      # The rule set is deliberately narrow (see ruff.toml) -- real defects,
+      # not style -- so a failure here means something worth looking at.
+      - run: ruff check --output-format=github .
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks needs history to scan past commits
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Assert no secret-bearing files are tracked
+        # Belt-and-braces, independent of gitleaks' rule set: this repo is
+        # public, so no env file, key, certificate, database or proxy list may
+        # ever be tracked. `.env` alone missed `.env.local` and `.env.production`,
+        # which git was not ignoring either.
+        run: |
+          offenders=$(git ls-files \
+            | grep -E '^\.env$|^\.env\.|^proxies\.txt$|\.pem$|\.key$|\.crt$|\.p12$|\.db$' \
+            | grep -vE '^\.env\.example$' || true)
+          if [ -n "$offenders" ]; then
+            echo "::error::secret-bearing files are tracked:"
+            echo "$offenders"
+            exit 1
+          fi
+          echo "no secret-bearing files tracked"
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Plant decoys in the build context
+        # .dockerignore can only be tested against files that exist. A clean
+        # checkout has none of them, so without this the assertion below passes
+        # whether or not .dockerignore works.
+        run: |
+          printf 'TOKEN=decoy-must-not-ship\n' > .env
+          printf 'http://decoy:decoy@198.51.100.7:3128\n' > proxies.txt
+          printf '{"http://decoy:decoy@198.51.100.7:3128": {}}\n' > itemsearch_proxy_state.json
+          mkdir -p certs && printf 'decoy\n' > certs/privkey.pem
+          : > watchlist.db
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: hd-clearance-bot:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Assert no secrets baked into the image
+        # Two things were wrong with the obvious version of this check.
+        #
+        # `ls a b c` exits non-zero whenever ANY operand is missing, so an image
+        # that did contain /app/.env but no /app/certs took the else branch and
+        # reported itself clean. Test each path separately instead.
+        #
+        # And a clean checkout has none of these files in the build context, so
+        # the check passed without .dockerignore doing anything. The decoys are
+        # planted before the build above so there is something to exclude.
+        run: |
+          found=$(docker run --rm --entrypoint sh hd-clearance-bot:ci -c '
+            for p in /app/.env /app/proxies.txt /app/watchlist.db /app/certs \
+                     /app/itemsearch_proxy_state.json; do
+              [ -e "$p" ] && echo "$p"
+            done' || true)
+          if [ -n "$found" ]; then
+            echo "::error::secret-bearing paths are inside the image:"
+            echo "$found"
+            exit 1
+          fi
+          echo "no secret-bearing path inside the image"

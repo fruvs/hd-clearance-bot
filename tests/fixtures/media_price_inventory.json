@@ -1,0 +1,41 @@
+{
+ "data": {
+  "mediaPriceInventory": {
+   "productDetailsList": [
+    {
+     "itemId": "306307816",
+     "imageLocation": "https://images.thdstatic.com/productImages/b8a0bbe2-2b2f-480b-9563-8abcadc21ec7/svn/home-decorators-collection-bathroom-vanities-with-tops-pplnkwht36d-64_100.jpg",
+     "onlineInventory": {
+      "enableItem": true,
+      "totalQuantity": 56,
+      "__typename": "InventoryDetails"
+     },
+     "pricing": {
+      "alternate": {
+       "unit": {
+        "value": null,
+        "caseUnitOfMeasure": null,
+        "__typename": "UnitPricing"
+       },
+       "__typename": "Alternate"
+      },
+      "value": 499.0,
+      "unitOfMeasure": "each",
+      "original": null,
+      "message": null,
+      "mapAboveOriginalPrice": null,
+      "mapDetail": null,
+      "__typename": "Pricing"
+     },
+     "storeInventory": {
+      "enableItem": true,
+      "totalQuantity": 0,
+      "__typename": "InventoryDetails"
+     },
+     "__typename": "ProductDetails"
+    }
+   ],
+   "__typename": "MediaPriceInventory"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+# Runtime dependencies.
+#
+# Everything is pinned to an exact version. The loose `>=` constraints this file
+# used to carry resolved, on a clean Python 3.12+ environment, to versions that
+# do not import at all -- see the notes on the browser-automation block below.
+# Pin, then upgrade deliberately.
+#
+# Install:  pip install -r requirements.txt
+# Dev/test: pip install -r requirements-dev.txt
+
+# Discord bot
+discord.py==2.6.4
+
+# Web framework
+Flask==3.1.2
+Flask-Compress==1.18
+Werkzeug==3.1.3
+
+# HTTP clients
+# curl_cffi carries the Chrome TLS impersonation. Plain curl/requests get a
+# blanket 403 from the gateway's bot management, so this is load-bearing, not
+# an optimisation.
+httpx[http2]==0.28.1
+requests==2.32.5
+urllib3==2.5.0
+h2==4.3.0
+curl_cffi==0.15.0
+
+# Response decompression. urllib3 advertises br/zstd in Accept-Encoding, so
+# without these an encoded response decodes to garbage.
+brotli==1.1.0
+zstandard==0.23.0
+
+# aiohttp prefers this binding over brotli and both are kept on purpose:
+# urllib3 uses brotli, aiohttp takes brotlicffi.
+brotlicffi==1.1.0.0
+
+# discord.py's HTTP layer. Pinned because it was not, and pip resolved 3.14.3,
+# whose BrotliDecompressor.decompress_sync passes max_length through to the
+# brotli binding on the chunked read path:
+#
+#     brotli      process(data, max_length)    -> TypeError, takes 1 argument
+#     brotlicffi  decompress(data, max_length) -> TypeError, takes 2 positional
+#
+# Neither current binding accepts that signature, so every brotli-encoded
+# Discord response failed to decode and every slash command that reads a
+# response body answered "Something went wrong" -- with a traceback that
+# bottoms out in aiohttp, nowhere near the command. 3.12.x calls the binding
+# with data alone, which both packages handle.
+#
+# Do not unpin without checking decompress_sync: this is exactly the kind of
+# breakage that arrives on a rebuild rather than on a code change.
+aiohttp==3.12.15
+
+# Browser automation (bot-detection fallback path)
+# undetected-chromedriver 3.5.5 imports `distutils`, removed from the stdlib in
+# Python 3.12 (PEP 632). setuptools still vendors it below 81, so it is a hard
+# requirement here rather than a build-time nicety.
+undetected-chromedriver==3.5.5
+setuptools==80.9.0
+selenium==4.39.0
+# nodriver >=0.48 ships a non-UTF-8 byte in cdp/network.py and raises
+# SyntaxError on import under Python 3.13+. 0.47 is the last version that loads.
+nodriver==0.47
+
+# Async utilities
+aiosqlite==0.21.0
+# uvloop 0.21 imports asyncio.events.BaseDefaultEventLoopPolicy, which was
+# removed in Python 3.14. products.py already treats it as optional
+# acceleration, so it is skipped there rather than pinning the whole project
+# back. Verified working on the supported 3.12 runtime.
+uvloop==0.21.0; python_version < "3.14"
+
+# JSON handling
+orjson==3.11.4
+ujson==5.11.0
+
+# Retry logic
+tenacity==9.1.2
+
+# Process telemetry / capacity control
+psutil==7.2.2
+
+# Progress bars
+tqdm==4.67.1
+
+# Date/time utilities
+python-dateutil==2.9.0.post0
+
+# Environment variables
+python-dotenv==1.1.1

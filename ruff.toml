@@ -1,0 +1,37 @@
+# Lint configuration.
+#
+# This is a large pre-existing codebase, so the rule set is deliberately narrow:
+# it targets real defects (undefined names, shadowed builtins, bare excepts)
+# rather than style. Broadening it should be a deliberate, separate cleanup.
+
+line-length = 120
+target-version = "py312"
+
+exclude = [
+    ".venv", "venv", "__pycache__", ".git",
+    "logs", "output_files", "uploads", ".runtime_tmp",
+]
+
+[lint]
+select = [
+    "F",    # pyflakes: undefined names, unused imports, f-string bugs
+    "E9",   # syntax / IO errors
+    "B",    # bugbear: mutable defaults, loop-variable binding, etc.
+    "S105", # hardcoded password string
+    "S108", # insecure /tmp usage
+    # S106 (hardcoded password argument) is deliberately not selected: every
+    # hit in this codebase is a `pass_name="pass1"` keyword argument, so the
+    # rule is pure noise here and would train people to ignore the S-family.
+]
+
+ignore = [
+    "B008",  # function call in default arg — used intentionally in places
+    "B905",  # zip() without strict= — noisy on this codebase
+]
+
+[lint.per-file-ignores]
+# Tests legitimately assert on constants that look like credentials.
+"tests/*" = ["S105", "S106"]
+
+[lint.mccabe]
+max-complexity = 25

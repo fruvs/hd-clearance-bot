@@ -1,0 +1,512 @@
+/* static/css/styles.css */
+
+/*────────────────────────────────────────
+  1) CSS VARIABLES for easy theming
+────────────────────────────────────────*/
+:root {
+  --bg: #0b0d12;
+  --bg-2: #0f1420;
+  --surface: #141a26;
+  --surface-2: #1b2435;
+  --surface-3: #232f45;
+  --surface-light: #1b2435;
+  --text: #e6edf3;
+  --text-muted: #9aa4b2;
+  --primary: #ff4d6d;
+  --primary-2: #ff7a90;
+  --accent: #2dd4bf;
+  --error: #ef476f;
+  --border: #2a3346;
+  --hover-bg: rgba(255,255,255,0.06);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --muted: #96a0b5;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+  
+  /*────────────────────────────────────────
+    2) GLOBAL RESET & BASE STYLES
+  ────────────────────────────────────────*/
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    padding-top: 64px;
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 8% -10%, rgba(45, 212, 191, 0.11), transparent 56%),
+      radial-gradient(860px 420px at 92% -12%, rgba(255, 77, 109, 0.10), transparent 58%),
+      linear-gradient(180deg, #090d16 0%, #0b111d 100%);
+    color: var(--text);
+    font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+  body::before {
+    display: none;
+  }
+  main, nav, .container, .card, .modal-content {
+    position: relative;
+    z-index: 1;
+  }
+  a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  
+  /*────────────────────────────────────────
+    3) NAVBAR
+  ────────────────────────────────────────*/
+.navbar {
+  background: rgba(12, 16, 25, 0.85) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.navbar-brand {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary) !important;
+  letter-spacing: 0.02em;
+  transition: color 0.2s;
+}
+
+.navbar-brand:hover {
+  color: #ff6699 !important;
+}
+
+.navbar-nav .nav-link {
+  color: #d9e1ea !important;
+  margin: 0 0.5rem;
+  transition: color 0.2s, transform 0.2s;
+}
+.navbar-nav .nav-link:hover {
+  color: var(--primary) !important;
+  transform: translateY(-1px);
+}
+
+.navbar-nav .nav-link:hover {
+  color: #ff3366 !important;
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+
+/* dropdown caret color */
+.navbar-dark .navbar-nav .dropdown-toggle::after {
+  color: #eaeaea77;
+}
+
+/* if you keep the “Login with Discord” button as a nav-item */
+.navbar-nav .btn-outline-light {
+  border-color: var(--primary);
+  color: var(--primary);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.navbar-nav .btn-outline-light:hover {
+  background-color: #ff3366;
+  color: #1b1b2f;
+}
+  
+  /*────────────────────────────────────────
+    4) CONTAINERS & LAYOUT
+  ────────────────────────────────────────*/
+  .container {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+  main.container {
+    max-width: 1120px;
+  }
+  .row.g-4 {
+    --bs-gutter-x: 1.5rem;
+  }
+  
+  /*────────────────────────────────────────
+    5) CARDS
+  ────────────────────────────────────────*/
+  .card {
+    background: linear-gradient(160deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover {
+    border-color: rgba(255,255,255,0.16);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    transform: translateY(-3px);
+  }
+  .card-img-top {
+    max-height: 200px;
+    object-fit: contain;
+    background: #101521;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  /* card text */
+  .card-body h5,
+  .watch-link h5 {
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+  .card-body p {
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .card-body .text-muted,
+  .watch-subtitle,
+  .card-footer small {
+    color: var(--text-muted);
+  }
+  
+  /* footer icons */
+  .card-footer {
+    background: transparent;
+    border-top: 1px solid var(--border);
+  }
+  .card-footer .bi {
+    color: var(--text-muted);
+  }
+  .card-footer .bi-trash:hover {
+    color: var(--error);
+  }
+  
+  /* Themed dark tables */
+  .table-dark {
+    --bs-table-bg: var(--surface);
+    --bs-table-striped-bg: #1d2230;
+    --bs-table-striped-color: var(--text);
+    color: var(--text);
+  }
+  
+  /*────────────────────────────────────────
+    6) BUTTONS
+  ────────────────────────────────────────*/
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    border: none;
+    color: #0b0d12;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 8px 18px rgba(255, 77, 109, 0.35);
+  }
+  
+  .btn-secondary {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover {
+    background-color: var(--hover-bg);
+    transform: translateY(-1px);
+  }
+  
+  /*────────────────────────────────────────
+    7) FILTER PANEL & DROPDOWNS
+  ────────────────────────────────────────*/
+  #filters {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .custom-dropdown {
+    position: relative;
+  }
+  .custom-dropdown-button {
+    background-color: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+  }
+  .custom-dropdown-button:hover {
+    background-color: var(--hover-bg);
+  }
+  .custom-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    max-height: 100px;
+    overflow-y: auto;
+    z-index: 1000;
+  }
+  .custom-dropdown.open .custom-dropdown-menu {
+    display: block;
+  }
+  .dropdown-item {
+    color: var(--text);
+    padding: 0.25rem 0.5rem;
+  }
+  .dropdown-item:hover {
+    background-color: var(--hover-bg);
+    color: var(--accent);
+  }
+  
+
+  /* give the logout button a red background */
+.logout-btn {
+    background-color: #fff;
+    color: #121212 !important;
+    border-radius: 0.25rem;
+    margin: 0.25rem 0;
+    text-align: center;
+    display: block;
+  }
+  
+  
+  /*────────────────────────────────────────
+    8) SEARCH & RESET CONTROLS
+  ────────────────────────────────────────*/
+  #search-input {
+    background-color: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem;
+    width: 100%;
+  }
+  #search-input::placeholder {
+    color: var(--text-muted);
+  }
+  #reset-all-btn {
+    background-color: var(--error);
+    color: var(--bg);
+  }
+  #reset-all-btn:hover {
+    background-color: #b5305d;
+  }
+  
+  /*────────────────────────────────────────
+    9) MODALS
+  ────────────────────────────────────────*/
+  .modal-content {
+    background-color: var(--surface);
+    border-radius: 0.75rem;
+  }
+  .modal-header,
+  .modal-footer {
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .modal-body {
+    color: var(--text);
+  }
+  
+  /*────────────────────────────────────────
+   10) BADGES & DISCOUNTS
+  ────────────────────────────────────────*/
+  .discount-badge {
+    display: inline-block;
+    padding: 0.25em 0.5em;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    color: var(--bg);
+  }
+  .high-discount   { background-color: #00c227; }
+  .medium-discount { background-color: #fd7e14; }
+  .low-discount    { background-color: #dc3545; }
+  .no-discount     { background-color: var(--text-muted); }
+
+  /* Support for Bootstrap .badge + discount_class */
+  .badge.high-discount { background: var(--success); }
+  .badge.medium-discount { background: var(--warning); color: #111; }
+  .badge.low-discount { background: #3b82f6; }
+  .badge.no-discount { background: #4b5563; }  
+  /*────────────────────────────────────────
+   11) BACK-TO-TOP BUTTON
+  ────────────────────────────────────────*/
+  #backToTopBtn {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background-color: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    display: none;
+    cursor: pointer;
+  }
+  #backToTopBtn:hover {
+    background-color: var(--hover-bg);
+  }
+  
+  /*────────────────────────────────────────
+   12) RESPONSIVE TWEAKS
+  ────────────────────────────────────────*/
+  @media (max-width: 576px) {
+    .card-img-top {
+      height: 140px;
+    }
+    .filter-buttons button {
+      flex: 1 1 45%;
+    }
+  }
+
+
+  /* ─── PRODUCT INFO CARD ───────────────────────────────────────────────────── */
+.product-info-card {
+    max-width: 900px;
+    background: #1e1e2f;
+    border-radius: 8px;
+    padding: 2rem;
+    color: #eaeaea;
+  }
+  .product-image {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .store-badge {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    background: rgba(32, 32, 47, .8);
+    color: #fff;
+    font-size: .875rem;
+    padding: .4rem .6rem;
+    border-radius: 4px;
+  }
+  .product-title {
+    display: inline-block;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #ff3366;
+    text-decoration: none;
+  }
+  .product-title:hover {
+    text-decoration: underline;
+  }
+  .product-title .bi-box-arrow-up-right {
+    vertical-align: -.1rem;
+    margin-left: .3rem;
+    font-size: .9rem;
+  }
+  .product-brand {
+    color: #adb5bd;
+    margin-top: .25rem;
+    font-size: 1rem;
+  }
+  
+  /* Pricing */
+  .price-container {
+    margin-bottom: .25rem;
+  }
+  .price-container .display-5 {
+    font-size: 2.25rem;
+    color: #eaeaea;
+  }
+  .msrp {
+    color: #6c757d;
+    margin-bottom: 0;
+  }
+  .penny-badge {
+    background-color: #6c63ff;
+    color: #fff;
+    font-size: 1rem;
+    padding: .5rem .75rem;
+    border-radius: .25rem;
+  }
+  
+  /* Meta row */
+  .product-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    font-size: .95rem;
+    color: #adb5bd;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+  }
+  .meta-item .text-light {
+    color: #eaeaea !important;
+  }
+  .btn-copy {
+    background: none;
+    border: none;
+    color: #6c757d;
+    margin-left: .4rem;
+  }
+  .btn-copy:hover {
+    color: #fff;
+    cursor: pointer;
+  }
+  
+  /* Action buttons (bell/bookmark) */
+  .action-buttons {
+    margin-left: auto;
+    display: flex;
+    gap: .75rem;
+  }
+  .btn-action {
+    background: none;
+    border: none;
+    color: #adb5bd;
+    font-size: 1.2rem;
+  }
+  .btn-action:hover {
+    color: #ff3366;
+  }
+  
+  /* override Bootstrap link colors inside cards */
+  .product-info-card a {
+    color: inherit;
+  }
+
+
+#iteminfo-form .form-control {
+    background: #2b2c3e;
+    border: 1px solid #444;
+    color: #eee;
+  }
+  #iteminfo-form .form-check-label { margin-left: .25rem; }
+  
+  #iteminfo-result .card { border-radius: 8px; }
+  #iteminfo-result .table {
+    margin-bottom: 0;
+    font-size: .9rem;
+  }
+  #iteminfo-result .table th,
+  #iteminfo-result .table td {
+    vertical-align: middle;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  /* Reduce CLS background placeholder for lazy images */
+img[loading="lazy"] { background: #0b0d12; }
+  

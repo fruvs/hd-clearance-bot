@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% block title %}Deals | Clearance Scout{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    main.container {
+      max-width: 1240px;
+    }
+
+    .deals-page {
+      color: var(--text);
+      margin: 1.5rem 0 2rem;
+    }
+
+    .page-hero,
+    .lookup-panel,
+    .deal-card,
+    .empty-panel {
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .24);
+    }
+
+    .page-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: end;
+      padding: clamp(1.25rem, 4vw, 2.25rem);
+      margin-bottom: 1rem;
+    }
+
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 700;
+      margin-bottom: .75rem;
+      text-transform: uppercase;
+    }
+
+    .page-title {
+      color: #f8fafc;
+      font-size: clamp(2rem, 5vw, 3.65rem);
+      font-weight: 700;
+      line-height: .95;
+      margin: 0;
+    }
+
+    .page-copy {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: .9rem 0 0;
+    }
+
+    .lookup-panel {
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .lookup-form {
+      display: grid;
+      grid-template-columns: minmax(180px, .75fr) minmax(220px, 1fr) auto;
+      gap: .75rem;
+      align-items: end;
+    }
+
+    .field-group label {
+      color: var(--text-muted);
+      font-size: .86rem;
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+
+    .lookup-form .form-control {
+      min-height: 44px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .045);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .lookup-form .form-control::placeholder {
+      color: #7f8898;
+    }
+
+    .lookup-form .form-control:focus {
+      border-color: rgba(45, 212, 191, .55);
+      box-shadow: 0 0 0 .2rem rgba(45, 212, 191, .12);
+    }
+
+    .lookup-form .btn {
+      min-height: 44px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .deal-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .deal-card:hover {
+      border-color: rgba(45, 212, 191, .35);
+      transform: translateY(-2px);
+      background: rgba(24, 32, 46, .95);
+    }
+
+    .deal-card .card-img-top {
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, .035);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      padding: 1rem;
+    }
+
+    .deal-card .card-img-top img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .deal-card .card-img-top *:not(img) {
+      display: none !important;
+    }
+
+    .deal-body {
+      padding: 1rem;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: .75rem;
+    }
+
+    .deal-title {
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .deal-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .deal-title a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .deal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .55rem;
+    }
+
+    .deal-stat {
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+      padding: .65rem;
+    }
+
+    .deal-stat span {
+      display: block;
+      color: var(--text-muted);
+      font-size: .78rem;
+    }
+
+    .deal-stat strong {
+      display: block;
+      color: #fff;
+      font-size: 1.05rem;
+      line-height: 1.15;
+      margin-top: .2rem;
+    }
+
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      border-radius: 999px;
+      color: #071018;
+      font-weight: 700;
+      padding: .25rem .65rem;
+      margin-top: auto;
+    }
+
+    .high-discount { background-color: var(--success); }
+    .medium-discount { background-color: var(--warning); }
+    .low-discount { background-color: var(--primary); }
+    .no-discount { background-color: var(--text-muted); }
+
+    .empty-panel {
+      padding: clamp(1.25rem, 4vw, 2rem);
+      text-align: center;
+    }
+
+    .empty-panel h2 {
+      color: #f8fafc;
+      font-size: 1.45rem;
+      margin-bottom: .5rem;
+    }
+
+    .empty-panel p {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    @media (max-width: 767.98px) {
+      .page-hero,
+      .lookup-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="deals-page">
+  <section class="page-hero">
+    <div>
+      <div class="page-kicker">
+        <i class="bi bi-tags"></i>
+        Store deal lookup
+      </div>
+      <h1 class="page-title">Clearance Deals</h1>
+      <p class="page-copy">
+        Enter a ZIP code to use nearby stores, or paste up to 8 store IDs to fetch the current clearance list.
+      </p>
+    </div>
+  </section>
+
+  <section class="lookup-panel">
+    <form id="deals-form" class="lookup-form" method="get" action="{{ url_for('deals') }}">
+      <div class="field-group">
+        <label for="zip_code">ZIP code</label>
+        <input
+          id="zip_code"
+          type="text"
+          class="form-control"
+          name="zip_code"
+          placeholder="Example: 10001"
+          value="{{ request.args.get('zip_code','') }}"
+          inputmode="numeric"
+          autocomplete="postal-code"
+        />
+      </div>
+      <div class="field-group">
+        <label for="stores">Store IDs</label>
+        <input
+          id="stores"
+          type="text"
+          class="form-control"
+          name="stores"
+          placeholder="Up to 8, comma-separated"
+          value="{{ request.args.get('stores','') }}"
+          autocomplete="off"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-cloud-arrow-down"></i>
+        Fetch Deals
+      </button>
+    </form>
+  </section>
+
+  <div id="deals-result">
+    {% if deals is not none %}
+      {% if deals|length == 0 %}
+        <div class="empty-panel">
+          <h2>No deals found.</h2>
+          <p>Try a different ZIP code or a fresh set of store IDs.</p>
+        </div>
+      {% else %}
+        <div class="deals-grid">
+          {% for row in deals %}
+            {% set anchor_html = row[9] or '' %}
+            {% set href = '#' %}
+            {% if 'href="' in anchor_html %}
+              {% set href = anchor_html.split('href="')[1].split('"')[0] %}
+            {% elif "href='" in anchor_html %}
+              {% set href = anchor_html.split("href='")[1].split("'")[0] %}
+            {% endif %}
+
+            <article class="deal-card">
+              <div class="card-img-top">
+                {{ row[0] | safe }}
+              </div>
+              <div class="deal-body">
+                <h2 class="deal-title">
+                  <a href="{{ href }}" target="_blank" rel="noopener">{{ row[1] }}</a>
+                </h2>
+                <div class="deal-stats">
+                  <div class="deal-stat">
+                    <span>Price</span>
+                    <strong>${{ row[2] }}</strong>
+                  </div>
+                  <div class="deal-stat">
+                    <span>Quantity</span>
+                    <strong>{{ row[4] }}</strong>
+                  </div>
+                  <div class="deal-stat">
+                    <span>Store</span>
+                    <strong>{{ row[5] }}</strong>
+                  </div>
+                  <div class="deal-stat">
+                    <span>ZIP</span>
+                    <strong>{{ row[7] }}</strong>
+                  </div>
+                </div>
+                <span class="discount-badge {{ row[3]|discount_class }}">
+                  {{ row[3] }}% off
+                </span>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-panel">
+        <h2>Choose a lookup to begin.</h2>
+        <p>Use either ZIP code or store IDs. Store IDs take priority when both fields are filled.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

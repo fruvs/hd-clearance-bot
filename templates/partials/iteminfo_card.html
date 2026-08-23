@@ -1,0 +1,30 @@
+<div class="card bg-dark text-light border-0">
+    <div class="row g-0">
+      <div class="col-md-4">
+        <img src="{{ product.imageUrl }}" class="img-fluid rounded-start" alt="{{ product.productLabel }}">
+      </div>
+      <div class="col-md-8">
+        <div class="card-body">
+          <h5 class="card-title text-white">
+            <a href="{{ product.itemUrl }}" target="_blank" class="text-decoration-none text-info">
+              {{ product.productLabel }}
+            </a>
+          </h5>
+          <p class="card-subtitle mb-2 text-secondary">{{ product.brandName }}</p>
+          <p class="h4">
+            {% if product.clearanceValue %}
+              {{ fmt(product.clearanceValue) }}
+            {% else %}
+              <span class="text-warning">$Potential Penny</span>
+            {% endif %}
+          </p>
+          <p class="text-muted small">Orig: {{ fmt(product.value) }}</p>
+          <p class="text-muted small">Item ID: {{ product.itemId }}</p>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-secondary">
+          <i class="bi bi-geo-alt-fill"></i>
+          Store {{ product.storeId }} (Stock: {{ product.inStoreStock }})
+        </div>
+      </div>
+    </div>
+  </div>

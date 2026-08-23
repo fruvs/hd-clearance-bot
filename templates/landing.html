@@ -1,0 +1,341 @@
+{# templates/landing.html #}
+{% extends "base.html" %}
+{% block title %}Clearance Scout{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    .landing-page {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      color: var(--text);
+    }
+
+    .landing-inner {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .landing-hero {
+      min-height: calc(100vh - 155px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(320px, .96fr);
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      padding: clamp(2.25rem, 7vw, 5rem) 0 3rem;
+    }
+
+    .landing-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      color: var(--accent);
+      font-size: .84rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .landing-title {
+      color: #f8fafc;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 700;
+      line-height: .9;
+      margin: 0;
+    }
+
+    .landing-copy {
+      max-width: 680px;
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      margin: 1.2rem 0 1.5rem;
+    }
+
+    .landing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .landing-actions .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border-radius: 8px;
+    }
+
+    .access-panel {
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, .35);
+      padding: clamp(1rem, 3vw, 1.5rem);
+    }
+
+    .access-header,
+    .tool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .access-header {
+      padding: .35rem .25rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .access-title {
+      color: #fff;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      border: 1px solid rgba(45, 212, 191, .35);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .28rem .65rem;
+      white-space: nowrap;
+    }
+
+    .tool-list {
+      display: grid;
+      gap: .75rem;
+      padding-top: 1rem;
+    }
+
+    .tool-row {
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+      padding: .9rem;
+    }
+
+    .tool-icon {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #090d16;
+    }
+
+    .tool-main {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      min-width: 0;
+    }
+
+    .tool-name {
+      color: #fff;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .tool-meta {
+      color: var(--text-muted);
+      font-size: .9rem;
+      margin: .1rem 0 0;
+    }
+
+    .tool-state {
+      color: var(--accent);
+      font-size: .9rem;
+      font-weight: 700;
+      margin: 0;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .landing-band {
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      padding: 3rem 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .feature-card {
+      min-height: 210px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .74);
+      padding: 1.2rem;
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #061014;
+      background: var(--accent);
+      margin-bottom: .9rem;
+    }
+
+    .feature-card:nth-child(2) .feature-icon {
+      background: var(--primary);
+    }
+
+    .feature-card:nth-child(3) .feature-icon {
+      background: var(--warning);
+    }
+
+    .section-title {
+      color: #f8fafc;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1;
+      margin: 0 0 1rem;
+    }
+
+    .section-copy,
+    .feature-card p {
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 991.98px) {
+      .landing-hero,
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .landing-hero {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .tool-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .tool-state {
+        text-align: left;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+  <section class="landing-inner landing-hero">
+    <div>
+      <div class="landing-kicker">
+        <i class="bi bi-radar"></i>
+        Clearance tracking for serious deal hunters
+      </div>
+      <h1 class="landing-title">Clearance Scout</h1>
+      <p class="landing-copy">
+        Monitor Home Depot clearance items, compare store-level inventory, and get Discord alerts when watched products move.
+      </p>
+      <div class="landing-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+          <i class="bi bi-discord"></i>
+          Login with Discord
+        </a>
+        <a href="#features" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-arrow-down"></i>
+          View Features
+        </a>
+      </div>
+    </div>
+
+    <div class="access-panel" aria-label="Clearance Scout workflow">
+      <div class="access-header">
+        <p class="access-title">What opens after login</p>
+        <span class="status-pill">
+          <i class="bi bi-shield-check"></i>
+          Discord auth
+        </span>
+      </div>
+      <div class="tool-list">
+        <div class="tool-row">
+          <div class="tool-main">
+            <span class="tool-icon"><i class="bi bi-search"></i></span>
+            <div>
+              <p class="tool-name">Product lookup</p>
+              <p class="tool-meta">Search item IDs by store, state, or broader scan mode.</p>
+            </div>
+          </div>
+          <p class="tool-state">Search</p>
+        </div>
+        <div class="tool-row">
+          <div class="tool-main">
+            <span class="tool-icon"><i class="bi bi-bell"></i></span>
+            <div>
+              <p class="tool-name">Watchlist</p>
+              <p class="tool-meta">Save the products and store combinations you want monitored.</p>
+            </div>
+          </div>
+          <p class="tool-state">Track</p>
+        </div>
+        <div class="tool-row">
+          <div class="tool-main">
+            <span class="tool-icon"><i class="bi bi-tags"></i></span>
+            <div>
+              <p class="tool-name">Deal review</p>
+              <p class="tool-meta">Fetch current clearance lists for ZIP codes or selected stores.</p>
+            </div>
+          </div>
+          <p class="tool-state">Review</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="landing-band">
+    <div class="landing-inner">
+      <h2 class="section-title">One place for lookup, tracking, and alerts.</h2>
+      <p class="section-copy mb-4">
+        Clearance Scout keeps the workflow focused: find products, compare locations, and monitor the items worth acting on.
+      </p>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-icon"><i class="bi bi-bell-fill"></i></span>
+          <h3 class="h5 text-light">Real-time alerts</h3>
+          <p>Get Discord notifications when watched items change price or inventory status.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><i class="bi bi-geo-alt-fill"></i></span>
+          <h3 class="h5 text-light">Store-level lookup</h3>
+          <p>Check local availability and pricing without repeating the same manual searches.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><i class="bi bi-funnel-fill"></i></span>
+          <h3 class="h5 text-light">Focused filtering</h3>
+          <p>Review deals by discount, inventory, brand, and price so the best finds surface faster.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-band">
+    <div class="landing-inner">
+      <h2 class="section-title">Ready when you are.</h2>
+      <p class="section-copy mb-4">Sign in with Discord to access your dashboard, watchlist, searches, and deal review tools.</p>
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-discord"></i>
+        Login with Discord
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

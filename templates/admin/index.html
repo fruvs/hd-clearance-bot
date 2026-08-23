@@ -1,0 +1,753 @@
+{% extends 'base.html' %}
+{% block title %}Admin Portal{% endblock %}
+
+{% block head %}
+<style>
+  .admin-shell {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .admin-panel {
+    background: linear-gradient(180deg, rgba(22, 29, 44, 0.94), rgba(14, 19, 30, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .admin-brand {
+    padding: 1rem;
+  }
+
+  .admin-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .admin-muted {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .admin-summary {
+    padding: 0.8rem;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .sum-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.7rem 0.8rem;
+    background: rgba(7, 10, 17, 0.34);
+  }
+
+  .sum-label {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-bottom: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sum-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  #adminTabs {
+    padding: 0.75rem;
+    gap: 0.4rem;
+  }
+
+  #adminTabs .nav-link {
+    width: 100%;
+    text-align: left;
+    border-radius: 10px;
+    color: #d8dfeb;
+    border: 1px solid transparent;
+    padding: 0.58rem 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  #adminTabs .nav-link:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  #adminTabs .nav-link.active {
+    background: linear-gradient(135deg, rgba(255, 77, 109, 0.30), rgba(255, 122, 144, 0.20));
+    border-color: rgba(255, 122, 144, 0.55);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .admin-main {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .admin-hero {
+    padding: 1rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .hero-sub {
+    color: var(--text-muted);
+    margin: 0.2rem 0 0;
+    font-size: 0.92rem;
+  }
+
+  .tab-pane {
+    min-width: 0;
+  }
+
+  .admin-section {
+    padding: 1rem;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 0.65rem;
+  }
+
+  .table-wrap {
+    max-height: 600px;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+  }
+
+  .table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--text);
+    margin-bottom: 0;
+  }
+
+  .table-dark thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #131a28;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  .security-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1rem;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .set-card {
+    grid-column: span 4;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    padding: 0.75rem;
+    background: rgba(9, 13, 22, 0.35);
+  }
+
+  .set-head {
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+
+  .set-global {
+    grid-column: span 12;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.5rem;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+  }
+
+  .terminal {
+    height: 480px;
+    overflow: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: #070b12;
+    color: #d3deef;
+    padding: 0.9rem;
+    white-space: pre-wrap;
+  }
+
+  .list-group-item {
+    border-color: rgba(255, 255, 255, 0.10) !important;
+  }
+
+  @media (max-width: 1200px) {
+    .admin-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+      position: static;
+    }
+
+    #adminTabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .security-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .set-card {
+      grid-column: span 12;
+    }
+
+    #adminTabs {
+      grid-template-columns: 1fr;
+    }
+
+    .admin-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <section class="admin-panel admin-brand">
+      <h1 class="admin-title">Admin Control Center</h1>
+      <p class="admin-muted mb-3">Manage user access, security, activity, and scan policy in one place.</p>
+      <button id="refreshAllBtn" class="btn btn-primary btn-sm w-100">Refresh Dashboard</button>
+    </section>
+
+    <section class="admin-panel admin-summary" id="summaryCards">
+      <div class="sum-card">
+        <div class="sum-label">Watch Entries</div>
+        <div class="sum-value" id="sumWatch">-</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Watch Users</div>
+        <div class="sum-value" id="sumUsers">-</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Activity (24h)</div>
+        <div class="sum-value" id="sumAct">-</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Scan Jobs</div>
+        <div class="sum-value" id="sumJobs">-</div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="nav flex-column nav-pills" id="adminTabs" role="tablist" aria-orientation="vertical">
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-activity" type="button">Activity</button>
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-access" type="button">User Access</button>
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-settings" type="button">Scan Settings</button>
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-security" type="button">IP Security</button>
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-logs" type="button">Logs</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="admin-main">
+    <section class="admin-panel admin-hero">
+      <div>
+        <h2 class="hero-title mb-0">Operations Dashboard</h2>
+        <p class="hero-sub">Visibility into user actions, role controls, runtime limits, and security posture.</p>
+      </div>
+      <span class="badge text-bg-dark border border-secondary px-3 py-2">Secure Admin Session</span>
+    </section>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tab-activity">
+        <section class="admin-panel admin-section">
+          <h3 class="section-title">User Activity Stream</h3>
+          <div class="row g-2 mb-3">
+            <div class="col-md-3"><input id="actUser" class="form-control" placeholder="Filter user ID"></div>
+            <div class="col-md-3"><input id="actAction" class="form-control" placeholder="Filter action"></div>
+            <div class="col-md-2">
+              <select id="actSource" class="form-select">
+                <option value="">All sources</option>
+                <option value="web">web</option>
+                <option value="bot">bot</option>
+              </select>
+            </div>
+            <div class="col-md-2"><input id="actLimit" class="form-control" type="number" min="1" max="1000" value="250"></div>
+            <div class="col-md-2"><button id="actRefresh" class="btn btn-primary w-100">Load</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="table table-dark table-striped table-sm align-middle">
+              <thead>
+                <tr><th>Time</th><th>User</th><th>Source</th><th>Action</th><th>Details</th><th>Output</th><th>IP</th></tr>
+              </thead>
+              <tbody id="activityBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="tab-pane fade" id="tab-access">
+        <section class="admin-panel admin-section mb-3">
+          <h3 class="section-title">Guild Access Management</h3>
+          <div class="row g-2">
+            <div class="col-md-9">
+              <label class="form-label admin-muted">Guild</label>
+              <select id="guildSelect" class="form-select"><option value="">Select a guild...</option></select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button id="accessRefresh" class="btn btn-primary w-100">Load Users</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-panel admin-section">
+          <div class="table-wrap">
+            <table class="table table-dark table-striped table-sm align-middle">
+              <thead><tr><th>User</th><th>Role Tier</th><th>Stored Tier</th><th>Effective</th><th>Set Tier</th><th>Roles</th></tr></thead>
+              <tbody id="accessBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="tab-pane fade" id="tab-settings">
+        <form id="settingsForm" class="admin-panel admin-section">
+          <h3 class="section-title">Runtime Limits and Scan Policy</h3>
+
+          <div class="set-global mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="setInfinite">
+              <label class="form-check-label" for="setInfinite">Infinite Scans Enabled</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="setScanall">
+              <label class="form-check-label" for="setScanall">Scan-All Enabled</label>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="set-card">
+              <div class="set-head">Basic Tier</div>
+              <label class="form-label">Cooldown</label>
+              <input id="basicCooldown" type="number" class="form-control mb-2">
+              <label class="form-label">State Limit</label>
+              <input id="basicState" type="number" class="form-control mb-2">
+              <label class="form-label">Scan-All Limit</label>
+              <input id="basicScanall" type="number" class="form-control">
+            </div>
+
+            <div class="set-card">
+              <div class="set-head">State Tier</div>
+              <label class="form-label">Cooldown</label>
+              <input id="stateCooldown" type="number" class="form-control mb-2">
+              <label class="form-label">State Limit</label>
+              <input id="stateState" type="number" class="form-control mb-2">
+              <label class="form-label">Scan-All Limit</label>
+              <input id="stateScanall" type="number" class="form-control">
+            </div>
+
+            <div class="set-card">
+              <div class="set-head">National Tier</div>
+              <label class="form-label">Cooldown</label>
+              <input id="natCooldown" type="number" class="form-control mb-2">
+              <label class="form-label">State Limit</label>
+              <input id="natState" type="number" class="form-control mb-2">
+              <label class="form-label">Scan-All Limit</label>
+              <input id="natScanall" type="number" class="form-control">
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+            <button class="btn btn-outline-light" type="button" id="reloadSettings">Reload</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="tab-pane fade" id="tab-security">
+        <section class="admin-panel admin-section mb-3">
+          <h3 class="section-title">IP Block Controls</h3>
+          <form id="ipBlockForm" class="row g-2">
+            <div class="col-md-4"><input id="blockIp" class="form-control mono" placeholder="IP or CIDR (e.g. 1.2.3.4 or 1.2.3.0/24)"></div>
+            <div class="col-md-6"><input id="blockReason" class="form-control" placeholder="Reason"></div>
+            <div class="col-md-2"><button class="btn btn-danger w-100" type="submit">Block</button></div>
+          </form>
+        </section>
+
+        <div class="security-grid">
+          <section class="admin-panel admin-section">
+            <h3 class="section-title">Manual Blocklist</h3>
+            <div class="table-wrap">
+              <table class="table table-dark table-striped table-sm">
+                <thead><tr><th>IP/CIDR</th><th>Reason</th><th>Created</th><th></th></tr></thead>
+                <tbody id="blocklistBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="admin-panel admin-section">
+            <h3 class="section-title">Temporary Auto-Blocks</h3>
+            <div class="table-wrap">
+              <table class="table table-dark table-striped table-sm">
+                <thead><tr><th>IP</th><th>Until (epoch)</th></tr></thead>
+                <tbody id="tempBlockBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="tab-logs">
+        <section class="admin-panel admin-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="section-title mb-0">frontend.log</h3>
+            <button id="loadLogs" class="btn btn-outline-light btn-sm">Reload</button>
+          </div>
+          <div class="admin-muted mb-2">Last 200 lines</div>
+          <pre id="logText" class="terminal"></pre>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="userRolesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark border-secondary">
+      <div class="modal-header">
+        <h5 class="modal-title text-light">Manage Roles: <span id="modalUsername"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><h6>Current Roles</h6><ul id="currentRoles" class="list-group"></ul></div>
+          <div class="col-md-6"><h6>Available Roles</h6><ul id="availableRoles" class="list-group"></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+const csrf = window.CSRF_TOKEN || '';
+const headersJson = {
+  'Content-Type': 'application/json',
+  'X-CSRF-Token': csrf,
+  'X-Requested-With': 'XMLHttpRequest',
+  'Accept': 'application/json',
+};
+
+function esc(s){const d=document.createElement('div');d.textContent=String(s ?? '');return d.innerHTML;}
+function toast(msg, ok=true){
+  const e=document.createElement('div');
+  e.className=`alert alert-${ok?'success':'danger'} position-fixed top-0 end-0 m-3`;
+  e.style.zIndex='1080';
+  e.innerHTML=esc(msg);
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),2500);
+}
+
+async function fetchAdminNonce(){
+  const r = await fetch('/admin/nonce', {
+    method: 'POST',
+    headers: headersJson,
+    credentials: 'same-origin',
+  });
+  if(!r.ok){
+    throw new Error(`nonce_request_failed_${r.status}`);
+  }
+  const d = await r.json();
+  if(!d || !d.nonce){
+    throw new Error('nonce_missing');
+  }
+  return d.nonce;
+}
+
+async function adminFetch(url, options = {}){
+  const nonce = await fetchAdminNonce();
+  const h = new Headers(options.headers || {});
+  if(!h.has('X-CSRF-Token')) h.set('X-CSRF-Token', csrf);
+  if(!h.has('X-Requested-With')) h.set('X-Requested-With', 'XMLHttpRequest');
+  if(!h.has('Accept')) h.set('Accept', 'application/json');
+  h.set('X-Admin-Nonce', nonce);
+  return fetch(url, {
+    ...options,
+    headers: h,
+    credentials: 'same-origin',
+  });
+}
+
+async function loadSummary(){
+  const r = await adminFetch('/admin/summary');
+  const d = await r.json();
+  document.getElementById('sumWatch').textContent = d.total_watch_entries ?? 0;
+  document.getElementById('sumUsers').textContent = d.active_watch_users ?? 0;
+  document.getElementById('sumAct').textContent = d.activity_24h ?? 0;
+  document.getElementById('sumJobs').textContent = d.scan_jobs_inflight ?? 0;
+}
+
+async function loadServers(){
+  const sel = document.getElementById('guildSelect');
+  const r = await adminFetch('/admin/servers');
+  const rows = await r.json();
+  sel.innerHTML = '<option value="">Select a guild...</option>';
+  for(const g of rows){
+    sel.insertAdjacentHTML('beforeend', `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.id)})</option>`);
+  }
+}
+
+async function loadActivity(){
+  const params = new URLSearchParams();
+  const u = document.getElementById('actUser').value.trim();
+  const a = document.getElementById('actAction').value.trim();
+  const s = document.getElementById('actSource').value.trim();
+  const l = document.getElementById('actLimit').value.trim() || '250';
+  if(u) params.set('user_id', u);
+  if(a) params.set('action', a);
+  if(s) params.set('source', s);
+  params.set('limit', l);
+  const r = await adminFetch('/admin/activity?' + params.toString());
+  const rows = await r.json();
+  const body = document.getElementById('activityBody');
+  body.innerHTML = '';
+  for(const row of rows){
+    const details = esc(JSON.stringify(row.details || {}));
+    const link = row.output_link ? `<a href="${esc(row.output_link)}" target="_blank" rel="noopener">open</a>` : '';
+    body.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="mono small">${esc(row.ts)}</td>
+        <td><div>${esc(row.username || '')}</div><div class="admin-muted mono small">${esc(row.user_id || '')}</div></td>
+        <td>${esc(row.source || '')}</td>
+        <td>${esc(row.action || '')}</td>
+        <td class="mono small">${details}</td>
+        <td>${link}</td>
+        <td class="mono small">${esc(row.ip || '')}</td>
+      </tr>
+    `);
+  }
+}
+
+async function updateTier(guildId, userId, tier){
+  const r = await adminFetch('/admin/tiers', {method:'POST', headers: headersJson, body: JSON.stringify({guild:guildId,user:userId,tier})});
+  const d = await r.json();
+  if(!r.ok || !d.success){ toast(d.error || 'Tier update failed', false); return; }
+  toast('Tier updated');
+}
+
+async function loadAccess(){
+  const gid = document.getElementById('guildSelect').value;
+  if(!gid){ toast('Select a guild first', false); return; }
+  const r = await adminFetch(`/admin/access/${gid}`);
+  if(!r.ok){ toast(`Failed to load users (${r.status})`, false); return; }
+  const rows = await r.json();
+  const body = document.getElementById('accessBody');
+  body.innerHTML = '';
+  for(const u of rows){
+    const options = ['none','basic','state','national','unlimited'].map(t => `<option value="${t}" ${u.stored_tier===t?'selected':''}>${t}</option>`).join('');
+    body.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td><div>${esc(u.username)}</div><div class="mono admin-muted small">${esc(u.id)}</div></td>
+        <td>${esc(u.role_tier)}</td>
+        <td>${esc(u.stored_tier)}</td>
+        <td><strong>${esc(u.effective_tier)}</strong></td>
+        <td>
+          <div class="d-flex gap-1">
+            <select class="form-select form-select-sm tierSel" data-user="${esc(u.id)}">${options}</select>
+            <button class="btn btn-sm btn-primary tierSave" data-user="${esc(u.id)}">Save</button>
+          </div>
+        </td>
+        <td><button class="btn btn-sm btn-outline-light manageRoles" data-user="${esc(u.id)}" data-name="${esc(u.username)}">Roles</button></td>
+      </tr>
+    `);
+  }
+}
+
+async function modifyRole(g, u, r, action){
+  const res = await adminFetch('/admin/role', {method:'POST', headers: headersJson, body: JSON.stringify({guild:g,user:u,role:r,action})});
+  const d = await res.json();
+  if(!res.ok || !d.success){ toast(d.error || 'Role update failed', false); return false; }
+  return true;
+}
+
+async function openRolesModal(gid, uid, username){
+  const modal = new bootstrap.Modal(document.getElementById('userRolesModal'));
+  document.getElementById('modalUsername').textContent = username;
+  const cur = document.getElementById('currentRoles');
+  const avail = document.getElementById('availableRoles');
+  cur.innerHTML = ''; avail.innerHTML = '';
+  const r = await adminFetch(`/admin/userroles/${gid}/${uid}`);
+  const d = await r.json();
+  (d.all || []).forEach(role => {
+    if((d.current || []).includes(role.id)){
+      const btn = role.manageable ? `<button class="btn btn-sm btn-danger roleRm" data-role="${esc(role.id)}">Remove</button>` : '';
+      cur.insertAdjacentHTML('beforeend', `<li class="list-group-item bg-dark text-light d-flex justify-content-between align-items-center">${esc(role.name)} ${btn}</li>`);
+    } else if(role.manageable){
+      avail.insertAdjacentHTML('beforeend', `<li class="list-group-item bg-dark text-light d-flex justify-content-between align-items-center">${esc(role.name)} <button class="btn btn-sm btn-success roleAdd" data-role="${esc(role.id)}">Add</button></li>`);
+    }
+  });
+  cur.querySelectorAll('.roleRm').forEach(btn => btn.onclick = async () => { if(await modifyRole(gid, uid, btn.dataset.role, 'remove')) openRolesModal(gid, uid, username); });
+  avail.querySelectorAll('.roleAdd').forEach(btn => btn.onclick = async () => { if(await modifyRole(gid, uid, btn.dataset.role, 'add')) openRolesModal(gid, uid, username); });
+  modal.show();
+}
+
+function settingsPayload(){
+  return {
+    infinite_scans_enabled: document.getElementById('setInfinite').checked,
+    scanall_enabled: document.getElementById('setScanall').checked,
+    basic_iteminfo_cooldown: document.getElementById('basicCooldown').value,
+    basic_iteminfo_state_limit: document.getElementById('basicState').value,
+    basic_iteminfo_scanall_limit: document.getElementById('basicScanall').value,
+    state_iteminfo_cooldown: document.getElementById('stateCooldown').value,
+    state_iteminfo_state_limit: document.getElementById('stateState').value,
+    state_iteminfo_scanall_limit: document.getElementById('stateScanall').value,
+    national_iteminfo_cooldown: document.getElementById('natCooldown').value,
+    national_iteminfo_state_limit: document.getElementById('natState').value,
+    national_iteminfo_scanall_limit: document.getElementById('natScanall').value,
+  };
+}
+
+function hydrateSettings(s){
+  document.getElementById('setInfinite').checked = !!s.infinite_scans_enabled;
+  document.getElementById('setScanall').checked = !!s.scanall_enabled;
+  document.getElementById('basicCooldown').value = s.basic_iteminfo_cooldown ?? 0;
+  document.getElementById('basicState').value = s.basic_iteminfo_state_limit ?? 0;
+  document.getElementById('basicScanall').value = s.basic_iteminfo_scanall_limit ?? 0;
+  document.getElementById('stateCooldown').value = s.state_iteminfo_cooldown ?? 0;
+  document.getElementById('stateState').value = s.state_iteminfo_state_limit ?? 0;
+  document.getElementById('stateScanall').value = s.state_iteminfo_scanall_limit ?? 0;
+  document.getElementById('natCooldown').value = s.national_iteminfo_cooldown ?? 0;
+  document.getElementById('natState').value = s.national_iteminfo_state_limit ?? 0;
+  document.getElementById('natScanall').value = s.national_iteminfo_scanall_limit ?? 0;
+}
+
+async function loadSettings(){
+  const r = await adminFetch('/admin/settings');
+  const d = await r.json();
+  hydrateSettings(d);
+}
+
+async function saveSettings(ev){
+  ev.preventDefault();
+  const r = await adminFetch('/admin/settings', {method:'POST', headers: headersJson, body: JSON.stringify(settingsPayload())});
+  const d = await r.json();
+  if(!r.ok || !d.success){ toast(d.error || 'Failed saving settings', false); return; }
+  hydrateSettings(d.settings || {});
+  toast('Settings updated');
+  loadSummary();
+}
+
+async function loadBlocklist(){
+  const r = await adminFetch('/admin/ip-blocklist');
+  const d = await r.json();
+  const body = document.getElementById('blocklistBody');
+  body.innerHTML = '';
+  (d.manual || []).forEach(row => {
+    body.insertAdjacentHTML('beforeend', `<tr><td class="mono">${esc(row.ip_or_cidr)}</td><td>${esc(row.reason || '')}</td><td class="mono small">${esc(row.created_at || '')}</td><td><button class="btn btn-sm btn-outline-danger unblk" data-ip="${esc(row.ip_or_cidr)}">Remove</button></td></tr>`);
+  });
+  body.querySelectorAll('.unblk').forEach(btn => btn.onclick = async () => {
+    const res = await adminFetch('/admin/ip-blocklist', {method:'DELETE', headers: headersJson, body: JSON.stringify({ip_or_cidr: btn.dataset.ip})});
+    const j = await res.json();
+    if(!res.ok || !j.success){ toast(j.error || 'Failed', false); return; }
+    toast('Removed block');
+    loadBlocklist();
+  });
+
+  const temp = document.getElementById('tempBlockBody');
+  temp.innerHTML = '';
+  (d.temporary || []).forEach(row => temp.insertAdjacentHTML('beforeend', `<tr><td class="mono">${esc(row.ip)}</td><td class="mono">${esc(row.blocked_until)}</td></tr>`));
+}
+
+async function addBlock(ev){
+  ev.preventDefault();
+  const ip = document.getElementById('blockIp').value.trim();
+  const reason = document.getElementById('blockReason').value.trim();
+  const r = await adminFetch('/admin/ip-blocklist', {method:'POST', headers: headersJson, body: JSON.stringify({ip_or_cidr: ip, reason})});
+  const d = await r.json();
+  if(!r.ok || !d.success){ toast(d.error || 'Failed to block IP', false); return; }
+  toast('IP added to blocklist');
+  document.getElementById('blockIp').value='';
+  document.getElementById('blockReason').value='';
+  loadBlocklist();
+}
+
+async function loadLogs(){
+  const r = await adminFetch('/admin/logs');
+  const rows = await r.json();
+  document.getElementById('logText').textContent = (rows || []).join('\n');
+}
+
+function bindEvents(){
+  document.getElementById('actRefresh').onclick = loadActivity;
+  document.getElementById('accessRefresh').onclick = loadAccess;
+  document.getElementById('settingsForm').addEventListener('submit', saveSettings);
+  document.getElementById('reloadSettings').onclick = loadSettings;
+  document.getElementById('ipBlockForm').addEventListener('submit', addBlock);
+  document.getElementById('loadLogs').onclick = loadLogs;
+  document.getElementById('refreshAllBtn').onclick = () => { loadSummary(); loadActivity(); loadBlocklist(); };
+
+  document.getElementById('accessBody').addEventListener('click', async (e) => {
+    const gid = document.getElementById('guildSelect').value;
+    const saveBtn = e.target.closest('.tierSave');
+    const rolesBtn = e.target.closest('.manageRoles');
+    if(saveBtn){
+      const uid = saveBtn.dataset.user;
+      const sel = document.querySelector(`select.tierSel[data-user="${uid}"]`);
+      await updateTier(gid, uid, sel.value);
+      loadAccess();
+      return;
+    }
+    if(rolesBtn){
+      await openRolesModal(gid, rolesBtn.dataset.user, rolesBtn.dataset.name);
+    }
+  });
+}
+
+async function boot(){
+  bindEvents();
+  await Promise.all([loadSummary(), loadServers(), loadActivity(), loadSettings(), loadBlocklist(), loadLogs()]);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "name": "Clearance Scout",
+  "short_name": "Clearance Scout",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#ff6600",
+  "icons": [
+    {
+      "src": "/static/favicon.png",
+      "sizes": "489x415",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

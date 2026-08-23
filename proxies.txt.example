@@ -1,0 +1,13 @@
+# Proxy pool — copy this file to `proxies.txt` and add your own proxies.
+# One proxy per line. Lines starting with `#` are ignored.
+#
+# Supported formats:
+#   host:port
+#   host:port:username:password
+#   http://username:password@host:port
+#   socks5://username:password@host:port
+#
+# Examples (placeholders — replace with real proxies):
+# 203.0.113.10:8080
+# 203.0.113.11:8080:myuser:mypass
+# http://myuser:mypass@203.0.113.12:3128

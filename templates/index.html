@@ -1,0 +1,1077 @@
+{% extends 'base.html' %}
+
+{% block title %}Clearance Deals{% endblock %}
+
+{% block content %}
+{% block head %}
+  {{ super() }}
+  
+  <style>
+    /* Chips & copy buttons */
+    .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .5rem;border:1px solid #444;border-radius:999px;background:#252525;color:#ddd;font-size:.85rem}
+    .chip-success{border-color:#335a33;background:#1c311c;color:#b6f0b6}
+    .chip-muted{border-color:#363636;background:#1b1b1b;color:#aaa}
+    .btn-copy{background:transparent;border:1px solid #444;color:#ddd;padding:.2rem .4rem;border-radius:.25rem;line-height:1}
+    .btn-copy:hover{background:#222;color:#fff}
+    .container {
+    max-width: 100% !important;
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .row.g-4 {
+    --bs-gutter-x: 1.5rem;
+  }
+      /* ─── FILTER BAR WRAPPER ───────────────────────────────────────── */
+      #filters {
+      position: relative;
+      z-index: 10;
+      background: #1a1a1a;
+      padding: 1rem;
+      border-radius: .5rem;
+      margin-bottom: 1.5rem;
+    }
+    #filters .form-label {
+      color: #eee;
+      font-weight: 500;
+      margin-bottom: .25rem;
+    }
+
+    /* ─── CUSTOM DROPDOWN ──────────────────────────────────────────── */
+    .custom-dropdown {
+      position: relative;
+      width: 100%;
+    }
+    .custom-dropdown-button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: .5rem .75rem;
+      background: #2a2a2a;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: .375rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .custom-dropdown-button:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(255,51,102,.4);
+    }
+    .custom-dropdown-button::after {
+      content: '▾';
+      margin-left: .5rem;
+      font-size: .75rem;
+    }
+    .custom-dropdown.open .custom-dropdown-button::after {
+      content: '▴';
+    }
+
+    .custom-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + .25rem);
+      left: 0;
+      z-index: 1000;
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: .375rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.6);
+      padding: .25rem 0;
+    }
+    .custom-dropdown.open .custom-dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      padding: .5rem .75rem;
+      color: #ddd;
+      cursor: pointer;
+      font-size: .95rem;
+    }
+    .dropdown-item:hover {
+      background: #333;
+    }
+    .dropdown-item input {
+      margin-right: .5rem;
+      accent-color: #ff3366;
+    }
+
+    .filter-buttons {
+      display: flex;
+      justify-content: space-between;
+      padding: .5rem .75rem;
+      border-bottom: 1px solid #444;
+    }
+    .filter-buttons button {
+      background: none;
+      border: none;
+      color: #ff3366;
+      font-size: .9rem;
+      cursor: pointer;
+      padding: 0;
+    }
+    .filter-buttons button:hover {
+      text-decoration: underline;
+    }
+
+    /* ─── RESPONSIVE GUTTERS ───────────────────────────────────────── */
+    #filters .row.g-3 {
+      --bs-gutter-x: 1rem;
+      --bs-gutter-y: .75rem;
+    }
+    #filters .row.mt-3.g-3 {
+      --bs-gutter-x: 1rem;
+      --bs-gutter-y: .75rem;
+    }
+    .card-subtitle.text-muted {
+  color: #fff !important;
+}
+
+    /* Original product grid look */
+    .product-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Title links back to brand red */
+    .card .card-title a { color: #ff3366 !important; text-decoration: none; }
+    .card .card-title a:hover,
+    .card .card-title a:focus { color: #ff5a7a !important; text-decoration: underline; }
+
+    /* Pin actions to bottom of cards and theme the Info button */
+    .card.h-100 .card-body { display: flex; flex-direction: column; }
+    .card-actions { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+    .btn-accent { background: #ff3366; border-color: #ff3366; color: #fff; }
+    .btn-accent:hover, .btn-accent:focus { background: #ff5a7a; border-color: #ff5a7a; color: #fff; }
+    .btn-accent:focus { box-shadow: 0 0 0 .2rem rgba(255,51,102,.25); }
+
+    /* Ensure every card fills its grid cell and actions align across the row */
+    .product-grid { align-items: stretch; }
+    .product-grid > .card { height: 100%; display: flex; flex-direction: column; }
+    .product-grid > .card .card-body { display: flex; flex-direction: column; flex: 1; }
+    .product-grid > .card .card-actions { margin-top: auto; }
+
+    /* Normalize image area so card heights are consistent regardless of source image size */
+    .product-grid .card-img-top { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #111; }
+
+    /* Clamp title/brand lines so text length doesn't push actions down differently */
+    .product-grid .card-title { line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .product-grid .card-subtitle { line-height: 1.2; min-height: 1.2em; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* ─── Improved Info Modal ───────────────────────────────────────── */
+    #infoModal .modal-header { background:#111; color:#fff; border-bottom:1px solid #333; }
+    #infoModal .modal-body { background:#1a1a1a; color:#eee; }
+    #infoModal .modal-footer { background:#111; border-top:1px solid #333; }
+    .modal-product { display:grid; grid-template-columns: 180px 1fr; gap:1rem; align-items:start; }
+    .modal-product img { width:100%; aspect-ratio:4/3; object-fit:contain; background:#0d0d0d; border-radius:.25rem; }
+    .modal-meta h5 a { color:#ff3366; text-decoration:none; }
+    .modal-meta h5 a:hover { color:#ff5a7a; text-decoration:underline; }
+    .modal-meta .price-row { display:flex; gap:1rem; flex-wrap:wrap; margin:.25rem 0 .5rem 0; }
+    .badge-disc { background:#333; color:#fff; border:1px solid #444; }
+    .btn-open { background:transparent; border:1px solid #555; color:#ddd; }
+    .btn-open:hover { background:#222; color:#fff; }
+  </style>
+{% endblock %}
+  <!-- FILTERS -->
+  <div class="container" id="filters">
+    <div class="row g-3">
+      <!-- DISCOUNT FILTER -->
+      <div class="col-12 col-md-4">
+        <label class="form-label">Filter by Discount %</label>
+        <div class="custom-dropdown">
+          <button class="custom-dropdown-button">
+            Select Discount
+          </button>
+          <div class="custom-dropdown-menu">
+            <label class="dropdown-item">
+              <input type="radio" name="discount" value="75" onchange="applyFilters()">
+              75% or more
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="discount" value="60" onchange="applyFilters()">
+              60% or more
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="discount" value="50" onchange="applyFilters()">
+              50% or more
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="discount" value="30" onchange="applyFilters()">
+              30% or more
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="discount" value="" onchange="applyFilters()">
+              All Discounts
+            </label>
+          </div>
+        </div>
+      </div>
+      <!-- BRAND FILTER -->
+      <div class="col-12 col-md-4">
+        <label class="form-label">Filter by Brand</label>
+        <div class="custom-dropdown">
+          <button class="custom-dropdown-button">
+            Select Brands
+          </button>
+          <div class="custom-dropdown-menu" id="brandFilter">
+            <div class="filter-buttons">
+              <button class="js-select-all-brands">Select All</button>
+              <button class="js-deselect-all-brands">Deselect All</button>
+            </div>
+            <!-- brands populated by JS -->
+          </div>
+        </div>
+      </div>
+      <!-- STORE FILTER -->
+      <div class="col-12 col-md-4">
+        <label class="form-label">Filter by Store ID</label>
+        <div class="custom-dropdown">
+          <button class="custom-dropdown-button">
+            Select Stores
+          </button>
+          <div class="custom-dropdown-menu" id="storeFilter">
+            <div class="filter-buttons">
+              <button class="js-select-all-stores">Select All</button>
+              <button class="js-deselect-all-stores">Deselect All</button>
+            </div>
+            <!-- stores populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SORTING ROW -->
+    <div class="row g-3 mt-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label">Sort by Price</label>
+        <div class="custom-dropdown">
+          <button class="custom-dropdown-button">
+            Select Price Sort
+          </button>
+          <div class="custom-dropdown-menu" id="priceSortFilter">
+            <label class="dropdown-item">
+              <input type="radio" name="priceSort" value="lowToHigh" onchange="applyFilters()">
+              Low to High
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="priceSort" value="highToLow" onchange="applyFilters()">
+              High to Low
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="priceSort" value="" onchange="applyFilters()" checked>
+              No Price Sorting
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Sort by Inventory</label>
+        <div class="custom-dropdown">
+          <button class="custom-dropdown-button">
+            Select Inventory Sort
+          </button>
+          <div class="custom-dropdown-menu" id="inventorySortFilter">
+            <label class="dropdown-item">
+              <input type="radio" name="inventorySort" value="lowToHigh" onchange="applyFilters()">
+              Low to High
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="inventorySort" value="highToLow" onchange="applyFilters()">
+              High to Low
+            </label>
+            <label class="dropdown-item">
+              <input type="radio" name="inventorySort" value="" onchange="applyFilters()" checked>
+              No Inventory Sorting
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS GRID -->
+  <div class="container-fluid px-3" id="products-container">
+    <div id="loading-message" class="text-center my-4">
+      <div class="spinner-border" role="status" aria-label="Loading content">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-white">Loading products...</p>
+    </div>
+  </div>
+
+  <!-- Global Toast Container -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index:1080;">
+    <div id="globalToastContainer"></div>
+  </div>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTopBtn">↑</button>
+
+  <!-- INFO MODAL -->
+  <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="infoModalLabel">Product Info</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="infoModalBody">
+          <!-- Filled dynamically by JS -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script nonce="{{ csp_nonce }}">
+    // Helpers (safe escaping + toast fallback)
+    function esc(s){ const d=document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+    // Site toasts (Bootstrap 5)
+    window.showToast = function(msg, success = true) {
+      const host = document.getElementById('globalToastContainer');
+      if (!host) return alert(msg);
+      const toast = document.createElement('div');
+      toast.className = `toast align-items-center text-bg-${success ? 'success' : 'danger'} border-0 mb-2`;
+      toast.setAttribute('role','alert');
+      toast.setAttribute('aria-live','assertive');
+      toast.setAttribute('aria-atomic','true');
+      toast.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body">${esc(String(msg))}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="progress" style="height:2px"><div class="progress-bar w-100" role="progressbar"></div></div>`;
+      host.appendChild(toast);
+      const bsToast = new bootstrap.Toast(toast, { delay: 4000 });
+      bsToast.show();
+      let w=100; const bar=toast.querySelector('.progress-bar');
+      const iv=setInterval(()=>{ w-=2; if(w<=0) clearInterval(iv); if(bar) bar.style.width=w+'%'; },80);
+      toast.addEventListener('hidden.bs.toast', () => toast.remove());
+    };
+
+    function copyText(val,label){
+      if(!val){ showToast('Nothing to copy', false); return; }
+      navigator.clipboard?.writeText(String(val)).then(
+        ()=>showToast(`${label||'Copied'} to clipboard`)
+      ).catch(()=>{
+        const ta=document.createElement('textarea');
+        ta.value=String(val);
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); showToast(`${label||'Copied'} to clipboard`); }
+        catch{ showToast('Copy failed', false); }
+        finally{ ta.remove(); }
+      });
+    }
+    document.addEventListener('click', (e)=>{
+      const b = e.target.closest('.btn-copy');
+      if(b){ e.preventDefault(); copyText(b.getAttribute('data-copy')||'', 'Copied'); }
+    });
+
+    // Back to top functionality
+    const backToTopBtn = document.getElementById("backToTopBtn");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    };
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let productsData = [];
+    let displayedProducts = [];
+    let currentRenderLimit = 400;
+    const renderIncrement = 400;
+
+    function cleanupModalLockState() {
+      // If Bootstrap state gets out-of-sync, stale backdrops can block all clicks.
+      const anyOpenModal = document.querySelector(".modal.show");
+      if (anyOpenModal) return;
+      document.querySelectorAll(".modal-backdrop").forEach(el => el.remove());
+      document.body.classList.remove("modal-open");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("padding-right");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchAndCombineProducts();
+      const infoModalEl = document.getElementById("infoModal");
+      if (infoModalEl) {
+        // Keep modal outside any content stacking context so backdrop never blocks it.
+        if (infoModalEl.parentElement !== document.body) {
+          document.body.appendChild(infoModalEl);
+        }
+        cleanupModalLockState();
+        infoModalEl.addEventListener("show.bs.modal", cleanupModalLockState);
+        infoModalEl.addEventListener("hidden.bs.modal", cleanupModalLockState);
+      }
+    });
+
+    // Toggle dropdown (retain original look)
+    function toggleDropdown(button) {
+        const dd = button.parentElement;
+        dd.classList.toggle('open');
+    }
+
+    // Close dropdown if clicking outside + delegated actions for CSP-safe buttons
+    document.addEventListener('click', (e) => {
+        const dropdownBtn = e.target.closest('.custom-dropdown-button');
+        if (dropdownBtn) {
+            e.preventDefault();
+            toggleDropdown(dropdownBtn);
+            return;
+        }
+        const backToTop = e.target.closest('#backToTopBtn');
+        if (backToTop) {
+            e.preventDefault();
+            scrollToTop();
+            return;
+        }
+        const loadMoreBtn = e.target.closest('.js-load-more');
+        if (loadMoreBtn) {
+            e.preventDefault();
+            loadMore();
+            return;
+        }
+        const selectAllBrandsBtn = e.target.closest('.js-select-all-brands');
+        if (selectAllBrandsBtn) {
+            e.preventDefault();
+            selectAllBrands();
+            return;
+        }
+        const deselectAllBrandsBtn = e.target.closest('.js-deselect-all-brands');
+        if (deselectAllBrandsBtn) {
+            e.preventDefault();
+            deselectAllBrands();
+            return;
+        }
+        const selectAllStoresBtn = e.target.closest('.js-select-all-stores');
+        if (selectAllStoresBtn) {
+            e.preventDefault();
+            selectAllStores();
+            return;
+        }
+        const deselectAllStoresBtn = e.target.closest('.js-deselect-all-stores');
+        if (deselectAllStoresBtn) {
+            e.preventDefault();
+            deselectAllStores();
+            return;
+        }
+        const showInfoBtn = e.target.closest('.js-show-info');
+        if (showInfoBtn) {
+            e.preventDefault();
+            const idx = Number(showInfoBtn.getAttribute('data-idx'));
+            if (Number.isInteger(idx) && idx >= 0) {
+                showInfo(idx);
+            }
+            return;
+        }
+        const watchStoreBtn = e.target.closest('.js-watch-store');
+        if (watchStoreBtn) {
+            e.preventDefault();
+            const prodIdx = Number(watchStoreBtn.getAttribute('data-prod-idx'));
+            const storeIdx = Number(watchStoreBtn.getAttribute('data-store-idx'));
+            if (Number.isInteger(prodIdx) && Number.isInteger(storeIdx)) {
+                monitorDealItem(prodIdx, storeIdx, watchStoreBtn);
+            }
+            return;
+        }
+        const scanStateBtn = e.target.closest('.js-scan-state-modal');
+        if (scanStateBtn) {
+            e.preventDefault();
+            const prodIdx = Number(scanStateBtn.getAttribute('data-prod-idx'));
+            if (Number.isInteger(prodIdx) && prodIdx >= 0) {
+                scanStateForModal(prodIdx);
+            }
+            return;
+        }
+        document.querySelectorAll('.custom-dropdown').forEach(dd => {
+            if (!dd.contains(e.target)) dd.classList.remove('open');
+        });
+    });
+
+    document.addEventListener('change', (e) => {
+        if (
+            e.target.matches('input[name="discount"]') ||
+            e.target.matches('input[name="priceSort"]') ||
+            e.target.matches('input[name="inventorySort"]') ||
+            e.target.matches('.brandCheckbox') ||
+            e.target.matches('.storeCheckbox')
+        ) {
+            applyFilters();
+        }
+    });
+
+    // BRAND FILTER FUNCTIONS (keep original markup, safer content)
+    function populateBrandFilter() {
+      const brandFilter = document.getElementById("brandFilter");
+      brandFilter.querySelectorAll(".dropdown-item:not(.filter-buttons)").forEach(it => it.remove());
+      const brands = [...new Set(productsData.map(p => p.Brand).filter(Boolean))].sort();
+      brands.forEach(b => {
+        const label = document.createElement("label");
+        label.className = "dropdown-item";
+        // escape brand in visible text; value is used programmatically
+        label.innerHTML = `<input type="checkbox" value="${b}" class="brandCheckbox" checked onchange="applyFilters()"> ${esc(b)}`;
+        brandFilter.appendChild(label);
+      });
+    }
+
+    function selectAllBrands() {
+        document.querySelectorAll(".brandCheckbox").forEach(cb => cb.checked = true);
+        applyFilters();
+    }
+
+    function deselectAllBrands() {
+        document.querySelectorAll(".brandCheckbox").forEach(cb => cb.checked = false);
+        applyFilters();
+    }
+
+    // STORE FILTER FUNCTIONS
+    function populateStoreFilter() {
+        const storeFilter = document.getElementById("storeFilter");
+        storeFilter.querySelectorAll(".dropdown-item:not(.filter-buttons)").forEach(it => it.remove());
+        const storeIDs = [...new Set(productsData.flatMap(p => (p.__storeDetails || []).map(s => s.storeId)))].sort();
+        storeIDs.forEach(s => {
+            const label = document.createElement("label");
+            label.className = "dropdown-item";
+            label.innerHTML = `<input type="checkbox" value="${s}" class="storeCheckbox" checked onchange="applyFilters()"> Store ${s}`;
+            storeFilter.appendChild(label);
+        });
+    }
+
+    function selectAllStores() {
+        document.querySelectorAll(".storeCheckbox").forEach(cb => cb.checked = true);
+        applyFilters();
+    }
+
+    function deselectAllStores() {
+        document.querySelectorAll(".storeCheckbox").forEach(cb => cb.checked = false);
+        applyFilters();
+    }
+
+    // FETCH & COMBINE PRODUCTS (unchanged look, better failure handling)
+    async function fetchAndCombineProducts() {
+        try {
+            const pathPart = window.location.pathname.split("/").pop();
+            const uuidList = pathPart.split(",").map(u => u.trim()).filter(u => u.length > 0);
+            let combined = [];
+
+            const fetchPromises = uuidList.map(uuid => {
+                const file = uuid + ".json";
+                return fetch(file)
+                    .then(resp => {
+                        if (!resp.ok) {
+                            console.error(`Failed to load ${file}: ${resp.statusText}`);
+                            if (window.showToast) showToast("Failed to load " + file, false);
+                            return [];
+                        }
+                        return resp.json();
+                    })
+                    .catch(e => {
+                        console.error("Error fetching", file, e);
+                        if (window.showToast) showToast("Failed to load " + file, false);
+                        return [];
+                    });
+            });
+
+            const results = await Promise.all(fetchPromises);
+            results.forEach(data => {
+                if (Array.isArray(data)) {
+                    combined = combined.concat(data);
+                } else {
+                    console.warn("A file did not return an array");
+                }
+            });
+
+            // 1) Remove items with anchorStoreStatusType "INACTIVE"
+            combined = combined.filter(p => p.anchorStoreStatusType !== "INACTIVE");
+
+            // 2) For clearance items, remove those with 0% discount
+            combined = combined.filter(prod => {
+                if (prod.Type === "clearance") {
+                    let off = parseFloat((prod["Percentage Off"] || "0%").replace("%", "")) || 0;
+                    return off > 0;
+                }
+                return true;
+            });
+
+            // 3) Group items that share (Type, Item ID, Name, Brand, Clearance Price, Percentage Off, Original Price)
+            let grouped = {};
+            for (const it of combined) {
+                const keyParts = [
+                    it.Type || "",
+                    it["Item ID"] || "",
+                    (it["Name"] || "").toLowerCase(),
+                    (it["Brand"] || "").toLowerCase(),
+                    it["Clearance Price"] || "",
+                    it["Percentage Off"] || "",
+                    it["Original Price"] || "",
+                ];
+                const key = keyParts.join("||");
+
+                if (!grouped[key]) {
+                    let copy = { ...it };
+                    // Create __storeDetails array with current store info
+                    copy.__storeDetails = [{
+                        storeId: it["Scanned Store"],
+                        aisleBay: it["AisleBay"] || {},
+                        mpiInStock: it["MPI In Stock"]
+                    }];
+                    grouped[key] = copy;
+                } else {
+                    let existing = grouped[key];
+                    // If this store is not yet in __storeDetails, add it.
+                    if (!existing.__storeDetails.some(s => s.storeId === it["Scanned Store"])) {
+                        existing.__storeDetails.push({
+                            storeId: it["Scanned Store"],
+                            aisleBay: it["AisleBay"] || {},
+                            mpiInStock: it["MPI In Stock"]
+                        });
+                    }
+                }
+            }
+            let mergedItems = Object.values(grouped);
+
+            // 4) Final SORT: penny items first, then clearance descending by discount
+            mergedItems.sort((a, b) => {
+                if (a.Type === "penny" && b.Type !== "penny") return -1;
+                if (a.Type !== "penny" && b.Type === "penny") return 1;
+                const discA = parseFloat((a["Percentage Off"] || "0%").replace("%", "")) || 0;
+                const discB = parseFloat((b["Percentage Off"] || "0%").replace("%", "")) || 0;
+                return discB - discA;
+            });
+
+            productsData = mergedItems;
+            populateBrandFilter();
+            populateStoreFilter();
+            restoreFilters();
+            // initial render without debounce
+            _applyFiltersCore();
+        } catch (err) {
+            console.error("Error in fetchAndCombineProducts:", err);
+        }
+    }
+
+    // Persist + restore filters
+    function restoreFilters() {
+      try {
+        const d = localStorage.getItem('deals.discount') || '';
+        if (d) {
+          const el = document.querySelector(`input[name="discount"][value="${CSS.escape(d)}"]`);
+          if (el) el.checked = true;
+        }
+        const ps = localStorage.getItem('deals.priceSort') || '';
+        if (ps) {
+          const el = document.querySelector(`input[name="priceSort"][value="${CSS.escape(ps)}"]`);
+          if (el) el.checked = true;
+        }
+        const inv = localStorage.getItem('deals.inventorySort') || '';
+        if (inv) {
+          const el = document.querySelector(`input[name="inventorySort"][value="${CSS.escape(inv)}"]`);
+          if (el) el.checked = true;
+        }
+        const brands = JSON.parse(localStorage.getItem('deals.brands') || '[]');
+        if (brands.length) {
+          document.querySelectorAll('.brandCheckbox').forEach(cb => cb.checked = brands.includes(cb.value));
+        }
+        const stores = JSON.parse(localStorage.getItem('deals.stores') || '[]');
+        if (stores.length) {
+          document.querySelectorAll('.storeCheckbox').forEach(cb => cb.checked = stores.includes(cb.value));
+        }
+      } catch (e) {}
+    }
+
+    // APPLY FILTERS (debounced wrapper for smoother UI)
+    let _fltT;
+    function applyFilters(){ clearTimeout(_fltT); _fltT = setTimeout(_applyFiltersCore, 120); }
+
+    function _applyFiltersCore() {
+      // Retrieve filter selections
+      const selectedDiscount = document.querySelector('input[name="discount"]:checked')?.value || "";
+      const selectedBrands = Array.from(document.querySelectorAll(".brandCheckbox:checked")).map(cb => cb.value);
+      const selectedStores = Array.from(document.querySelectorAll(".storeCheckbox:checked")).map(cb => cb.value);
+      const priceSort = document.querySelector('input[name="priceSort"]:checked')?.value || "";
+      const inventorySort = document.querySelector('input[name="inventorySort"]:checked')?.value || "";
+
+      // persist
+      try {
+        localStorage.setItem('deals.discount', selectedDiscount);
+        localStorage.setItem('deals.priceSort', priceSort);
+        localStorage.setItem('deals.inventorySort', inventorySort);
+        localStorage.setItem('deals.brands', JSON.stringify(selectedBrands));
+        localStorage.setItem('deals.stores', JSON.stringify(selectedStores));
+      } catch (e) {}
+
+      // Filter products (brand/store filters optional)
+      displayedProducts = productsData.filter(p => {
+        let pass = true;
+        if (selectedDiscount) {
+          let discNum = parseFloat((p["Percentage Off"] || "0%").replace("%", "")) || 0;
+          pass = pass && (discNum >= parseFloat(selectedDiscount));
+        }
+        if (selectedBrands.length) {
+          pass = pass && selectedBrands.includes(p.Brand);
+        }
+        if (selectedStores.length > 0) {
+          pass = pass && (p.__storeDetails || []).some(s => selectedStores.includes(s.storeId));
+        }
+        return pass;
+      });
+
+      // Helper to parse **clearance** price
+      function parseClr(priceStr) {
+        if (!priceStr || priceStr === "N/A") return Infinity;
+        const n = parseFloat(String(priceStr).replace(/[^0-9.]/g, ''));
+        return isNaN(n) ? Infinity : n;
+      }
+
+      // Apply Price Sorting on Clearance Price
+      if (priceSort) {
+        displayedProducts.sort((a, b) => {
+          const priceA = parseClr(a["Clearance Price"]);
+          const priceB = parseClr(b["Clearance Price"]);
+          return priceSort === "lowToHigh" ? priceA - priceB : priceB - priceA;
+        });
+      }
+
+      // Apply Inventory Sorting only if selected.
+      if (inventorySort) {
+        displayedProducts.sort((a, b) => {
+          const invA = (a.__storeDetails || []).reduce((acc, s) => acc + (s.mpiInStock || 0), 0);
+          const invB = (b.__storeDetails || []).reduce((acc, s) => acc + (s.mpiInStock || 0), 0);
+          return inventorySort === "lowToHigh" ? invA - invB : invB - invA;
+        });
+      }
+
+      // Reset the render limit and display the products.
+      currentRenderLimit = renderIncrement;
+      renderProducts();
+    }
+
+    // RENDER PRODUCTS (original look; safer text + lazy images + HD link on title)
+    function renderProducts() {
+  const container = document.getElementById("products-container");
+  if (!displayedProducts.length) {
+    container.innerHTML = `
+      <p class="text-center text-white">No products match the selected filters.</p>
+    `;
+    return;
+  }
+
+  let itemsToShow = displayedProducts.slice(0, currentRenderLimit);
+  let html = '<div class="product-grid">';
+
+  itemsToShow.forEach((prod, idx) => {
+    const discountStr = prod["Percentage Off"] || "0%";
+    const disc = parseFloat(discountStr.replace("%", "")) || 0;
+    const discountClass = getDiscountClass(disc);
+    const storeList = (prod.__storeDetails || []).map(s => s.storeId).join(", ");
+    const totalMPI = (prod.__storeDetails || []).reduce((sum, s) => sum + (s.mpiInStock || 0), 0);
+    const imgSrc = (prod["Images"]?.[0]) || 'https://via.placeholder.com/400';
+    const name = esc(prod["Name"] || '');
+    const brand = esc(prod["Brand"] || '');
+    const orig = prod["Original Price"] || '';
+    const clr  = prod["Clearance Price"] || '';
+    const itemId = prod["Item ID"];
+    const hdUrl = itemId ? `https://www.homedepot.com/p/${encodeURIComponent(String(itemId))}` : '#';
+
+    html += `
+      <div class="card h-100">
+        <img
+          loading="lazy"
+          width="400" height="300"
+          src="${imgSrc}"
+          srcset="${imgSrc} 1x, ${imgSrc} 2x"
+          class="card-img-top"
+          alt="${name}" />
+        <div class="card-body">
+          <h5 class="card-title"><a href="${hdUrl}" target="_blank" rel="noopener">${name}</a></h5>
+          <h6 class="card-subtitle mb-2 text-muted">${brand}</h6>
+          <p class="mb-1"><strong>Orig:</strong> ${orig}</p>
+          <p class="mb-1"><strong>Clr:</strong> ${clr}</p>
+          <p class="mb-1"><strong>Stock:</strong> ${totalMPI}</p>
+          <p class="mb-1"><strong>Stores:</strong> ${storeList || "N/A"}</p>
+          <div class="card-actions mt-3">
+            <span class="discount-badge ${discountClass}">${discountStr} OFF</span>
+            <div class="btn-group btn-group-sm" role="group">
+              <button class="btn btn-accent js-show-info" data-idx="${idx}">Show Info</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  html += `</div>`;
+
+  if (displayedProducts.length > currentRenderLimit) {
+    html += `
+      <div class="text-center my-4">
+        <button class="btn btn-secondary js-load-more">Load More</button>
+      </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+    function loadMore() {
+        currentRenderLimit += renderIncrement;
+        renderProducts();
+    }
+
+    // SHOW PRODUCT INFO MODAL
+    function showInfo(idx) {
+        cleanupModalLockState();
+        const p = displayedProducts[idx];
+        const modalBody = document.getElementById("infoModalBody");
+        const name = esc(p["Name"] || '');
+        const brand = esc(p["Brand"] || '');
+        const itemId = p["Item ID"];
+        const hdUrl = itemId ? `https://www.homedepot.com/p/${encodeURIComponent(String(itemId))}` : '#';
+        const imgSrc = (p["Images"]?.[0]) || 'https://via.placeholder.com/400';
+        const orig = p["Original Price"] || 'N/A';
+        const clr  = p["Clearance Price"] || 'N/A';
+        const discountStr = p["Percentage Off"] || '0%';
+
+        // Build store rows with Watch button for each store
+        const storeRows = (p.__storeDetails || []).map((s, sIdx) => {
+          const aisleBay = s.aisleBay || {}; // {Aisle, Bay}
+          const aisleLine = (aisleBay && (aisleBay.Aisle || aisleBay.Bay)) ?
+              `Aisle ${aisleBay.Aisle || ''}, Bay ${aisleBay.Bay || ''}` : 'No Aisle Info';
+          const mpi = (s.mpiInStock ?? 'N/A');
+          return `
+            <tr>
+              <td>
+                <code>${esc(String(s.storeId))}</code>
+                <button class="btn-copy btn btn-sm btn-outline-secondary ms-1" data-copy="${esc(String(s.storeId))}" title="Copy Store ID"><i class="bi bi-clipboard"></i></button>
+              </td>
+              <td>${mpi}</td>
+              <td>${esc(aisleLine)}</td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm" role="group">
+                  <button class="btn btn-accent js-watch-store" data-prod-idx="${idx}" data-store-idx="${sIdx}">Watch</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join("");
+
+        modalBody.innerHTML = `
+          <div class="modal-product">
+            <img src="${imgSrc}" alt="${name}">
+            <div class="modal-meta">
+              <h5 class="mb-1"><a href="${hdUrl}" target="_blank" rel="noopener">${name}</a></h5>
+              <div class="text-secondary mb-2">${brand}</div>
+              <div class="price-row">
+                <div><strong>Orig:</strong> ${esc(orig)}</div>
+                <div><strong>Clr:</strong> ${esc(clr)}</div>
+                <span class="badge badge-disc">${esc(discountStr)} OFF</span>
+                <button class="btn btn-outline-light btn-sm ms-auto js-scan-state-modal" data-prod-idx="${idx}">Scan State</button>
+              </div>
+              <div class="text-secondary small mb-2">
+                <p class="mb-1"><strong>Item ID:</strong> <span class="chip">${esc(String(itemId || 'N/A'))}</span>
+                  ${itemId ? `<button class="btn-copy btn btn-sm btn-outline-secondary ms-1" data-copy="${esc(String(itemId))}" title="Copy Item ID"><i class="bi bi-clipboard"></i></button>` : ''}
+                </p>
+                <p class="mb-1"><strong>Store SKU:</strong> <span class="chip">${esc(String(p["Store SKU Number"] || 'N/A'))}</span>
+                  ${p["Store SKU Number"] ? `<button class="btn-copy btn btn-sm btn-outline-secondary ms-1" data-copy="${esc(String(p["Store SKU Number"]))}" title="Copy SKU"><i class="bi bi-clipboard"></i></button>` : ''}
+                </p>
+                ${p["UPC"] ? `<p class="mb-1"><strong>UPC:</strong> <span class="chip chip-muted">${esc(String(p["UPC"]))}</span> <button class="btn-copy btn btn-sm btn-outline-secondary ms-1" data-copy="${esc(String(p["UPC"]))}" title="Copy UPC"><i class="bi bi-clipboard"></i></button></p>` : ''}
+              </div>
+              <hr class="text-secondary"/>
+              <h6 class="mb-2">Stores</h6>
+              <div class="table-responsive">
+                <table class="table table-dark table-striped table-sm align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th style="width: 110px;">Store</th>
+                      <th style="width: 90px;">Stock</th>
+                      <th>Aisle/Bay</th>
+                      <th class="text-end" style="width: 120px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${storeRows || '<tr><td colspan="4" class="text-center text-secondary">No store stock data.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("infoModal"));
+        modal.show();
+    }
+
+    function toNumber(str){
+      if (str == null) return null;
+      const n = parseFloat(String(str).replace(/[^0-9.]/g, ''));
+      return isNaN(n) ? null : n;
+    }
+
+
+    async function monitorDealItem(prodIdx, storeIdx, btn){
+      try {
+        btn?.setAttribute('disabled', 'disabled');
+        const p = displayedProducts[prodIdx];
+        const s = (p.__storeDetails || [])[storeIdx] || {};
+        const itemId = p["Item ID"]; if (!itemId) throw new Error('Missing item id');
+        const hdUrl = `https://www.homedepot.com/p/${encodeURIComponent(String(itemId))}`;
+
+        const payload = {
+          itemId: String(itemId),
+          storeId: String(s.storeId || ''),
+          brandName: p["Brand"] || '',
+          productLabel: p["Name"] || '',
+          itemUrl: hdUrl,
+          imageUrl: (p["Images"]?.[0]) || '',
+          upc: p["UPC"] || '',
+          storeZipCode: s.zip || '',
+          value: toNumber(p["Original Price"]),
+          clearanceValue: toNumber(p["Clearance Price"]) ?? (/(penny)/i.test(String(p["Clearance Price"])) ? 0.01 : null),
+          percentageOff: toNumber(p["Percentage Off"]),
+          dollarOff: (() => {
+            const o = toNumber(p["Original Price"]); const c = toNumber(p["Clearance Price"]);
+            if (o != null && c != null) return +(o - c).toFixed(2);
+            return null;
+          })(),
+          inStoreStock: (s.mpiInStock ?? null),
+          AisleBay: s.aisleBay || {}
+        };
+
+        const res = await fetch('/monitor_item', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': window.CSRF_TOKEN || ''
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+
+        const ct = res.headers.get('Content-Type') || '';
+        let data = null; if (ct.includes('application/json')) { data = await res.json(); }
+
+        if (!res.ok) {
+          const msg = (data && data.error) || ('Error ' + res.status);
+          if (btn) btn.removeAttribute('disabled');
+          return showToast(msg, false);
+        }
+
+        // success
+        if (btn) { btn.textContent = 'Watching'; btn.classList.add('disabled'); }
+        showToast('Added to your watch list!');
+
+      } catch (err) {
+        if (btn) btn.removeAttribute('disabled');
+        console.error(err);
+        showToast(err.message || 'Failed to add', false);
+      }
+    }
+
+    // Load and cache storeId -> state index from /all_hd_stores_us.json
+    let _storeIndex = null;
+    let _storeIndexLoading = null;
+
+    async function loadStoreIndex(){
+      if (_storeIndex) return _storeIndex;
+      if (_storeIndexLoading) return _storeIndexLoading;
+      _storeIndexLoading = (async () => {
+        try {
+          const ctlr = new AbortController();
+          const to = setTimeout(() => ctlr.abort(), 4000);
+          const resp = await fetch('/all_hd_stores_us.json', { signal: ctlr.signal, credentials: 'same-origin' });
+          clearTimeout(to);
+          if (!resp.ok) throw new Error('Failed to load store index');
+          const data = await resp.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.stores) ? data.stores : []);
+          const map = {};
+          for (const s of list) {
+            const id = String(s.storeId || s.id || '').trim();
+            const st = (s.address && (s.address.state || s.address.State)) || s.state || s.stateAbbr || s.state_code || s.State;
+            if (id && st) map[id] = String(st).toUpperCase();
+          }
+          _storeIndex = map;
+          return _storeIndex;
+        } catch (e) {
+          console.error('loadStoreIndex error', e);
+          _storeIndex = {};
+          return _storeIndex;
+        } finally {
+          _storeIndexLoading = null;
+        }
+      })();
+      return _storeIndexLoading;
+    }
+
+    function redirectToSearchWith(itemId, { state, storeId }){
+      const qs = new URLSearchParams();
+      qs.set('auto','1');
+      qs.set('itemid', String(itemId));
+      if (state) { qs.set('state', state.toUpperCase()); }
+      else if (storeId) { qs.set('storeid', String(storeId)); }
+      window.location.href = '/search?' + qs.toString();
+    }
+
+    async function scanStateForStore(prodIdx, storeIdx){
+      const p = displayedProducts[prodIdx];
+      const s = (p.__storeDetails || [])[storeIdx] || {};
+      const itemId = p["Item ID"]; const sid = s && s.storeId ? String(s.storeId) : '';
+      if (!itemId || !sid) return showToast('Missing item or store info', false);
+      await loadStoreIndex();
+      const st = _storeIndex[sid] || _storeIndex[sid.padStart(4, '0')] || '';
+      if (!st) {
+        showToast('Could not determine state for this store. Scanning store only.', false);
+        return redirectToSearchWith(itemId, { storeId: sid });
+      }
+      redirectToSearchWith(itemId, { state: st });
+    }
+
+    async function scanStateForCard(prodIdx){
+      const p = displayedProducts[prodIdx];
+      const itemId = p["Item ID"]; const first = (p.__storeDetails || [])[0] || {};
+      const sid = first && first.storeId ? String(first.storeId) : '';
+      if (!itemId || !sid) return showToast('Missing item or store info', false);
+      await loadStoreIndex();
+      const st = _storeIndex[sid] || _storeIndex[sid.padStart(4, '0')] || '';
+      if (!st) {
+        showToast('Could not determine state for this store. Scanning store only.', false);
+        return redirectToSearchWith(itemId, { storeId: sid });
+      }
+      redirectToSearchWith(itemId, { state: st });
+    }
+
+    function scanStateForModal(prodIdx){
+      // Reuse the card-level logic: derive state from the first store and redirect
+      return scanStateForCard(prodIdx);
+    }
+
+    function getDiscountClass(d) {
+        if (d >= 75) return "high-discount";
+        if (d >= 60) return "medium-discount";
+        if (d > 0) return "low-discount";
+        return "no-discount";
+    }
+
+    // INFINITE SCROLL (retain original)
+    window.addEventListener("scroll", () => {
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 200) {
+            if (currentRenderLimit < displayedProducts.length) {
+                loadMore();
+            }
+        }
+    });
+  </script>
+
+{% endblock %}

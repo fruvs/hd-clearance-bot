@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}View Logs{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1>frontend.log (last 200 lines)</h1>
+  <pre style="background:#222;color:#eee;padding:1rem;overflow:auto;height:600px;">
+{% for line in lines -%}
+{{ line }}
+{%- endfor %}
+  </pre>
+</div>
+{% endblock %}

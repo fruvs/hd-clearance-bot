@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # GitHub Actions only, on purpose.
+  #
+  # Every exact pin in requirements.txt that carries a comment is load-bearing,
+  # and the comment records what broke: aiohttp 3.14 calls the brotli binding
+  # with a signature neither binding accepts, nodriver >= 0.48 does not import
+  # on 3.13+, uvloop 0.21 does not import on 3.14. None of those fail loudly on
+  # install -- they fail at runtime, in a traceback nowhere near the cause. An
+  # automated bump would open a PR that looks green and is not, so dependency
+  # upgrades here stay deliberate.
+  #
+  # Dependabot *security* alerts are a repository setting and are unaffected by
+  # this file; leave them on.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"

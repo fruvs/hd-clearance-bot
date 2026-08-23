@@ -1,0 +1,69 @@
+# Never bake secrets into an image layer. Layers persist even if a later
+# instruction deletes the file, and images get pushed to registries.
+.env
+*.env
+.env.*
+!.env.example
+certs/
+proxies.txt
+*proxies*.txt
+*proxy*.txt
+!proxies.txt.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Proxy pools also live in state files, not just proxies.txt. These carry the
+# same credentials in cleartext and `COPY . .` was baking them into a layer.
+*_proxy_state.json
+watch_proxy_state.json
+itemsearch_proxy_state.json
+deals_feed.py
+state_table_ids.json
+payload.json
+payload.automation.json
+
+# Runtime state — must come from mounted volumes, not the image
+*.db
+*.db-shm
+*.db-wal
+*.lock
+*.lock.*
+*.pid
+logs/
+output_files/
+uploads/
+.runtime_tmp/
+*.log
+*.log.*
+*.jsonl
+*.ndjson
+
+# Caches of scraped data. Nothing in the image should ship somebody else's scan
+# results, and they are rebuilt on first use anyway.
+.deals_cache/
+.auto_deals/
+.itemscan_cache/
+.transport_health.json
+
+# Build/dev noise
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.git/
+.github/
+tests/
+.DS_Store
+._*
+.idea/
+.vscode/
+*.bak
+*.bak-*
+*.swp

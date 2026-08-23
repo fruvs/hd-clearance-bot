@@ -1,0 +1,374 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Clearance Scout{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    .home-shell {
+      color: var(--text);
+      margin-bottom: 2rem;
+    }
+
+    .home-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+      gap: 1.25rem;
+      align-items: stretch;
+      margin: 1.5rem 0;
+    }
+
+    .home-panel,
+    .stat-tile,
+    .action-tile,
+    .signal-panel {
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .26);
+    }
+
+    .home-panel {
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+      overflow: hidden;
+    }
+
+    .home-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--accent);
+      font-size: .84rem;
+      font-weight: 700;
+      margin-bottom: .9rem;
+      text-transform: uppercase;
+    }
+
+    .home-title {
+      max-width: 820px;
+      color: #f8fafc;
+      font-size: clamp(2.15rem, 6vw, 4.35rem);
+      font-weight: 700;
+      line-height: .98;
+      margin: 0;
+    }
+
+    .home-subtitle {
+      max-width: 680px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .home-actions .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border-radius: 8px;
+    }
+
+    .signal-panel {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .signal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .9rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .signal-row:last-child {
+      border-bottom: 0;
+    }
+
+    .signal-label {
+      color: var(--text-muted);
+      font-size: .88rem;
+      margin: 0;
+    }
+
+    .signal-value {
+      color: #fff;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0;
+      text-align: right;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-tile,
+    .action-tile {
+      padding: 1rem;
+      min-height: 172px;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+
+    .stat-tile:hover,
+    .action-tile:hover {
+      border-color: rgba(45, 212, 191, .35);
+      transform: translateY(-2px);
+      background: rgba(24, 32, 46, .95);
+    }
+
+    .tile-icon {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #061014;
+      background: var(--accent);
+      margin-bottom: .85rem;
+    }
+
+    .tile-icon.hot {
+      background: var(--primary);
+    }
+
+    .tile-icon.warn {
+      background: var(--warning);
+    }
+
+    .tile-title {
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 .45rem;
+    }
+
+    .tile-copy {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .tile-metric {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: .1rem 0 .55rem;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .workflow-list {
+      display: grid;
+      gap: .75rem;
+    }
+
+    .workflow-step {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: .85rem;
+      align-items: center;
+      padding: .9rem;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+    }
+
+    .step-number {
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .08);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .action-tile .btn {
+      align-self: flex-start;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 991.98px) {
+      .home-hero,
+      .workflow {
+        grid-template-columns: 1fr;
+      }
+
+      .home-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+{% set state_remaining = (limit_state - used_state)|string|replace('inf','Unlimited') %}
+{% set scanall_remaining = (limit_scanall - used_scanall)|string|replace('inf','Unlimited') %}
+<div class="home-shell">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-panel">
+      <div class="home-kicker">
+        <i class="bi bi-radar"></i>
+        Live clearance command center
+      </div>
+      <h1 id="home-title" class="home-title">Welcome back, {{ user.username }}.</h1>
+      <p class="home-subtitle">
+        Track watchlist items, run store scans, and move from product lookup to deal review without digging through separate tools.
+      </p>
+      <div class="home-actions">
+        <a href="{{ url_for('products') }}" class="btn btn-primary">
+          <i class="bi bi-search"></i>
+          Start Search
+        </a>
+        <a href="{{ url_for('monitor') }}" class="btn btn-secondary">
+          <i class="bi bi-bell"></i>
+          Open Watchlist
+        </a>
+        <a href="{{ url_for('deals') }}" class="btn btn-outline-light">
+          <i class="bi bi-tags"></i>
+          Browse Deals
+        </a>
+      </div>
+    </div>
+
+    <aside class="signal-panel" aria-label="Account snapshot">
+      <div class="signal-row">
+        <div>
+          <p class="signal-label">Tracked items</p>
+        </div>
+        <p class="signal-value">{{ monitored_count }}</p>
+      </div>
+      <div class="signal-row">
+        <div>
+          <p class="signal-label">State lookups left</p>
+        </div>
+        <p class="signal-value">{{ state_remaining }}</p>
+      </div>
+      <div class="signal-row">
+        <div>
+          <p class="signal-label">Scan-all lookups left</p>
+        </div>
+        <p class="signal-value">{{ scanall_remaining }}</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="home-grid" aria-label="Usage summary">
+    <article class="stat-tile">
+      <span class="tile-icon"><i class="bi bi-bell-fill"></i></span>
+      <p class="tile-title">Watchlist</p>
+      <p class="tile-metric">{{ monitored_count }}</p>
+      <p class="tile-copy">{{ 'item is' if monitored_count==1 else 'items are' }} currently being monitored for price and stock movement.</p>
+    </article>
+
+    <article class="stat-tile">
+      <span class="tile-icon hot"><i class="bi bi-geo-alt-fill"></i></span>
+      <p class="tile-title">State Lookups</p>
+      <p class="tile-metric">{{ state_remaining }}</p>
+      <p class="tile-copy">Focused lookups for checking a product across stores in a selected state.</p>
+    </article>
+
+    <article class="stat-tile">
+      <span class="tile-icon warn"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+      <p class="tile-title">Scan-All</p>
+      <p class="tile-metric">{{ scanall_remaining }}</p>
+      <p class="tile-copy">Broad scans for finding wider clearance opportunities across all stores.</p>
+    </article>
+  </section>
+
+  <section class="workflow">
+    <div class="home-panel">
+      <div class="home-kicker">
+        <i class="bi bi-lightning-charge"></i>
+        Fast actions
+      </div>
+      <div class="workflow-list">
+        <div class="workflow-step">
+          <span class="step-number">01</span>
+          <div>
+            <p class="tile-title">Find a product</p>
+            <p class="tile-copy">Search by item ID, keyword, or store context.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-number">02</span>
+          <div>
+            <p class="tile-title">Compare locations</p>
+            <p class="tile-copy">Check prices, inventory, and nearby availability.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-number">03</span>
+          <div>
+            <p class="tile-title">Monitor what matters</p>
+            <p class="tile-copy">Add targets to your watchlist and let alerts do the follow-up.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-grid">
+      <article class="action-tile">
+        <div>
+          <span class="tile-icon"><i class="bi bi-search"></i></span>
+          <p class="tile-title">Product Search</p>
+          <p class="tile-copy">Run a lookup and jump straight into store-level results.</p>
+        </div>
+        <a href="{{ url_for('products') }}" class="btn btn-primary">
+          Search
+        </a>
+      </article>
+
+      <article class="action-tile">
+        <div>
+          <span class="tile-icon hot"><i class="bi bi-tags"></i></span>
+          <p class="tile-title">Deal Review</p>
+          <p class="tile-copy">Scan current deal output and sort through available finds.</p>
+        </div>
+        <a href="{{ url_for('deals') }}" class="btn btn-secondary">
+          Review Deals
+        </a>
+      </article>
+    </div>
+  </section>
+</div>
+{% endblock %}

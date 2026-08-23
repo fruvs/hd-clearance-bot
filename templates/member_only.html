@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Members Only | Clearance Scout{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    .gate-shell {
+      min-height: calc(100vh - 180px);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+    }
+
+    .gate-panel {
+      width: min(760px, 100%);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 8px;
+      background: rgba(17, 23, 34, .82);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, .32);
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+    }
+
+    .gate-icon {
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #081018;
+      margin-bottom: 1rem;
+    }
+
+    .gate-panel h1 {
+      color: #f8fafc;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      line-height: .98;
+      font-weight: 700;
+      margin: 0 0 1rem;
+    }
+
+    .gate-panel p {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 1.35rem;
+    }
+
+    .gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .gate-actions .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border-radius: 8px;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<section class="gate-shell">
+  <div class="gate-panel">
+    <span class="gate-icon"><i class="bi bi-lock-fill"></i></span>
+    <h1>Members only.</h1>
+    <p>
+      Sign in with Discord to access product search, deal lookups, watchlists, and item monitoring.
+    </p>
+    <div class="gate-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-primary">
+        <i class="bi bi-discord"></i>
+        Login with Discord
+      </a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+        <i class="bi bi-house"></i>
+        Back Home
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

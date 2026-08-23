@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Depot Stores{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <!-- Select2 CSS -->
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css"
+    rel="stylesheet"
+  />
+
+  <style>
+
+    .state-select-container {
+      max-width: 350px;
+      margin: 20px auto;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single {
+      background-color: #2b2c3d !important;
+      border: 1px solid #343a40 !important;
+      border-radius: 5px;
+      height: calc(2.5rem + 2px);
+      padding: 0.375rem 0.75rem;
+      color: #eaeaea !important;
+    }
+    .select2-container--bootstrap-5 .select2-selection__placeholder {
+      color: #aaa !important;
+    }
+    .select2-container--bootstrap-5 .select2-selection__rendered {
+      color: #eaeaea !important;
+    }
+    .select2-dropdown {
+      background-color: #2b2c3d !important;
+      border: 1px solid #343a40 !important;
+      color: #eaeaea !important;
+    }
+    .select2-results__option {
+      background-color: #2b2c3d !important;
+      color: #eaeaea !important;
+      padding: 10px;
+    }
+    .select2-results__option--highlighted {
+      background-color: #ff6600 !important;
+      color: #1e1e2f !important;
+    }
+    .select2-container--bootstrap-5 .select2-selection__arrow {
+      filter: invert(1);
+    }
+    .card {
+      background-color: #2b2c3d;
+      color: #eaeaea;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+    .card-body {
+      padding: 20px;
+      text-align: center;
+    }
+    .store-id {
+      font-weight: bold;
+      color: #ff6600;
+    }
+    .store-address {
+      color: #ccc;
+      font-size: 0.9em;
+    }
+    .no-stores-message {
+      text-align: center;
+      margin: 30px 0;
+      font-size: 1.2em;
+      color: #aaa;
+    }
+  </style>
+{% endblock %}
+
+
+{% block content %}
+
+
+  <!-- State Selector -->
+  <div class="state-select-container">
+    <select id="stateSelect" class="form-select"></select>
+  </div>
+
+  <!-- Stores Grid -->
+  <div class="container">
+    <div id="storesContainer" class="row g-3">
+      <!-- Store cards will be rendered here -->
+    </div>
+    <p id="noStoresMessage" class="no-stores-message d-none">
+      No stores available for this state.
+    </p>
+  </div>
+{% endblock %}
+
+
+{% block scripts %}
+  {{ super() }}
+  <!-- jQuery and Select2 JS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.full.min.js"></script>
+
+  <script nonce="{{ csp_nonce }}">
+    let storeData = {};
+
+    async function fetchStores() {
+      try {
+        const res = await fetch("/all_hd_stores_us.json");
+        if (!res.ok) throw new Error("Failed to fetch stores data");
+        const data = await res.json();
+
+        // Group by state
+        data.stores.forEach(s => {
+          const st = s.address.state || "Unknown";
+          storeData[st] = storeData[st] || [];
+          storeData[st].push({
+            storeId: s.storeId,
+            name: s.name,
+            address: `${s.address.street}, ${s.address.city}, ${s.address.state}, ${s.address.postalCode}`
+          });
+        });
+
+        // Build state options
+        const stateOpts = Object.keys(storeData)
+          .sort()
+          .map(st => ({ id: st, text: st }));
+
+        $("#stateSelect").select2({
+          data: stateOpts,
+          theme: "bootstrap-5",
+          placeholder: "Search or select a state...",
+          allowClear: true,
+          width: '100%'
+        }).on("change", showStoresByState);
+
+      } catch (err) {
+        console.error("Error fetching stores:", err);
+      }
+    }
+
+    function showStoresByState() {
+      const sel = $("#stateSelect").val();
+      const container = document.getElementById("storesContainer");
+      const noMsg = document.getElementById("noStoresMessage");
+      container.innerHTML = "";
+      noMsg.classList.add("d-none");
+
+      if (!sel || !storeData[sel] || !storeData[sel].length) {
+        noMsg.classList.remove("d-none");
+        return;
+      }
+
+      storeData[sel].forEach(s => {
+        const col = document.createElement("div");
+        col.className = "col-md-4 col-lg-3";
+        col.innerHTML = `
+          <div class="card h-100">
+            <div class="card-body">
+              <p class="store-id">Store ID: ${s.storeId}</p>
+              <p class="store-name">${s.name}</p>
+              <p class="store-address">${s.address}</p>
+            </div>
+          </div>`;
+        container.appendChild(col);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", fetchStores);
+  </script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{
+ "data": {
+  "aislebay": {
+   "searchReport": {
+    "storeId": "1254",
+    "recordCount": 1
+   },
+   "storeSkus": [
+    {
+     "storeNumber": "1254",
+     "storeSkuId": "1006387916",
+     "aisleBayInfo": {
+      "id": "10724",
+      "primaryLocation": true,
+      "signage": {
+       "type": "BIN"
+      },
+      "name": "AS-001",
+      "invLocDesc": "Appliance Showroom, Bay 1",
+      "invLocDescFriendly": "Showroom Near Appliances - Bay 1",
+      "bay": "001",
+      "aisle": "AS"
+     }
+    }
+   ]
+  }
+ }
+}

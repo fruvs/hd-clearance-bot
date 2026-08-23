@@ -1,0 +1,8 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+# Bundled reference data — don't count toward language stats, collapse in diffs
+uszips.csv linguist-vendored
+nav_params.txt linguist-vendored
+stores_by_state.json linguist-generated
+templates/all_hd_stores_us.json linguist-generated

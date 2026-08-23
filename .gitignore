@@ -1,0 +1,79 @@
+# ── Secrets & local credentials ──────────────────────────────────────────────
+.env
+*.env
+# `.env` matches only that exact name and `*.env` only names ENDING in .env, so
+# neither caught `.env.local` or `.env.production` -- a filled-in production env
+# file was one `git add .` from being published.
+.env.*
+!.env.example
+certs/
+*.pem
+*.key
+proxies.txt
+*proxies*.txt
+*proxy*.txt
+!proxies.txt.example
+
+# ── Runtime databases & state ────────────────────────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+*.lock
+*.lock.*
+*.pid
+watch_proxy_state.json
+itemsearch_proxy_state.json
+deals_feed.py
+state_table_ids.json
+payload.json
+payload.automation.json
+
+# ── Logs & generated scan output ─────────────────────────────────────────────
+*.log
+*.log.*
+*.jsonl
+*.ndjson
+main_crash.log
+xerror_log.jsonl
+
+# Runtime directories (keep the folder, ignore the contents)
+output_files/*
+!output_files/.gitkeep
+uploads/*
+!uploads/.gitkeep
+logs/*
+!logs/.gitkeep
+.runtime_tmp/
+
+# ── Python / virtualenv / cache ──────────────────────────────────────────────
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# ── Editor / OS noise ────────────────────────────────────────────────────────
+._*
+.DS_Store
+.idea/
+.vscode/
+*.bak
+*.bak-*
+*.swp
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Cached /getdeals results (per-store payloads, expire at the clearance drop)
+.deals_cache/
+.transport_health.json
+.auto_deals/
+.itemscan_cache/

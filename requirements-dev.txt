@@ -1,0 +1,6 @@
+# Development and CI dependencies.
+-r requirements.txt
+
+pytest==8.4.2
+pytest-cov==6.2.1
+ruff==0.14.2

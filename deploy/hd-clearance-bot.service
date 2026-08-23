@@ -1,0 +1,53 @@
+# systemd unit for a bare-metal (non-Docker) deployment.
+#
+#   sudo cp deploy/hd-clearance-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now hd-clearance-bot
+#   journalctl -u hd-clearance-bot -f
+#
+# Adjust User/WorkingDirectory to match your host.
+
+[Unit]
+Description=Home Depot Clearance Discord Bot
+Documentation=https://github.com/fruvs/hd-clearance-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hdbot
+Group=hdbot
+WorkingDirectory=/opt/hd-clearance-bot
+EnvironmentFile=/opt/hd-clearance-bot/.env
+ExecStart=/opt/hd-clearance-bot/.venv/bin/python main.py
+
+# main.py installs its own SIGTERM handler for a clean shutdown; give it room
+# to finish in-flight scans and close the database before we escalate.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+KillMode=mixed
+
+Restart=on-failure
+RestartSec=15
+# Don't spin forever on a config error that will never succeed.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# The scanner opens a lot of sockets and the browser path a lot of pipes;
+# main.py raises the soft limit itself, but the hard limit has to allow it.
+LimitNOFILE=65535
+
+# Hardening. NoNewPrivileges and PrivateTmp are safe here; ProtectSystem is
+# "full" rather than "strict" because the app writes into its own directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/hd-clearance-bot
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hd-clearance-bot
+
+[Install]
+WantedBy=multi-user.target
